@@ -48,6 +48,14 @@
       "description": "slava-auchynnikau",
       "imageUrl": "https://dnsbrowserapp.github.io/themes/slava-auchynnikau/background-9249fd3166488b39.jpg",
       "sha256": "9249fd3166488b39e836938315668f08f8851ef79f27210f3e89a99ac4abc048"
+    },
+    {
+      "id": "megumin",
+      "name": "Megumin",
+      "category": "Anime",
+      "description": "megumin - Konosuba (AI)",
+      "imageUrl": "https://dnsbrowserapp.github.io/themes/megumin/background-d3ef7085acd763c6.png",
+      "sha256": "d3ef7085acd763c607b0bf3b049d9c5322acd2bdebda0fe729433faf44f69deb"
     }
   ]
 }
