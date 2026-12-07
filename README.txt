@@ -1,29 +1,28 @@
-DNS Browser Apps — Ready-to-upload Theme Store UI files
-========================================================
+DNS Browser Theme Store — UI redesign
 
-This package contains the actual finished files. There is no PowerShell script.
+What changed
+- Replaced the oversized marketing hero with a compact Themes page heading.
+- Removed the extra “coming soon” promo panel and the three-step explainer.
+- Reworked the wallpaper catalogue into an add-ons-style layout with a filter rail, search, preview cards and clear install actions.
+- Kept the existing wallpaper installer and browser-palette message bridge by retaining the app-store.js and browser-themes.js integrations.
+- Matched the Miveyo site's typography, blue/teal accent gradient, navigation, rounded surfaces and restrained card styling.
+- Added automatic OS dark-mode detection, a manual light/dark toggle and saved appearance preference.
 
-Copy/extract these paths into the ROOT of your existing dnsbrowserapp.github.io repository:
+Files
+- index.html: replace the existing repository root index.html.
+- assets/css/store-redesign.css: add this new stylesheet.
+- assets/js/store-theme.js: add this new theme-switcher script.
 
-  index.html                         REPLACE the existing file
-  assets/js/app-store.js             REPLACE the existing file
-  assets/css/app-store-ui.css        ADD this new file
+Existing repository assets are still required and are intentionally not duplicated:
+- assets/css/app-store.css
+- assets/css/app-store-ui.css
+- assets/css/browser-themes.css
+- assets/js/app-store.js
+- assets/js/browser-themes.js
+- themes/catalog.json
+- browser-themes/catalog.json
 
-Do not delete or replace your existing assets/css/app-store.css. The new stylesheet is
-loaded after it and contains only the extra preview/toast styles.
+Preview
+Open index.html?preview=1 in a normal browser to preview the design without the CefSharp bridge.
 
-What changed:
-- Lavender Quiet uses the real themes/lavender/background.png image in the card and dialog.
-- The install notification has a success/error state, theme name, thumbnail and close button.
-- The install buttons show Installing… and then Installed ✓ only after the browser sends
-  the dnsbrowser-theme-install-result event.
-- The three unpublished sample themes are marked Preview only / Coming soon and cannot
-  accidentally be sent to DNS Browser for installation.
-- ?preview=1 displays the website outside DNS Browser for visual testing only; it does not
-  emulate or enable the CefSharp installation bridge.
-
-The existing catalog image remains at themes/lavender/background.png and is not included
-in this package. Keep your existing themes folder and themes/catalog.json.
-
-After uploading, hard-refresh the site (Ctrl+F5). Test an actual install from inside
-DNS Browser 3.0, because a normal browser can preview the page but cannot install themes.
+The archive contains only the changed/new files. It does not overwrite or replace your wallpaper catalogues, browser-theme catalogues, artwork, or admin files.
