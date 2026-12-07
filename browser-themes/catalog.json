@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "themes": [
+    {
+      "id": "classic",
+      "name": "Classic",
+      "description": "The original clean, neutral DNS Browser appearance.",
+      "accent": "#00BFFF",
+      "preview": {
+        "light": {
+          "window": "#FFFFFF",
+          "rail": "#F8F9FA",
+          "surface": "#F1F4F9",
+          "selected": "#E0E0E0"
+        },
+        "dark": {
+          "window": "#202020",
+          "rail": "#252525",
+          "surface": "#282828",
+          "selected": "#404040"
+        }
+      }
+    },
+    {
+      "id": "ruby",
+      "name": "Ruby",
+      "description": "A refined deep-red accent with soft rose-tinted surfaces.",
+      "accent": "#BE3752",
+      "preview": {
+        "light": {
+          "window": "#F2EFF4",
+          "rail": "#F5EFF4",
+          "surface": "#EDE6EC",
+          "selected": "#E4C3CD"
+        },
+        "dark": {
+          "window": "#241C27",
+          "rail": "#322532",
+          "surface": "#382E3D",
+          "selected": "#663144"
+        }
+      }
+    },
+    {
+      "id": "ocean",
+      "name": "Ocean",
+      "description": "A calm blue palette with cool, crisp browser surfaces.",
+      "accent": "#2369AE",
+      "preview": {
+        "light": {
+          "window": "#EDF1F7",
+          "rail": "#ECF2F9",
+          "surface": "#E2EAF3",
+          "selected": "#BCD0E5"
+        },
+        "dark": {
+          "window": "#17212F",
+          "rail": "#1E2B3E",
+          "surface": "#263448",
+          "selected": "#25466B"
+        }
+      }
+    },
+    {
+      "id": "emerald",
+      "name": "Emerald",
+      "description": "A forest-green accent with subtle green-gray surfaces.",
+      "accent": "#1B7554",
+      "preview": {
+        "light": {
+          "window": "#ECF1F4",
+          "rail": "#ECF3F4",
+          "surface": "#E1EAED",
+          "selected": "#B9D3CE"
+        },
+        "dark": {
+          "window": "#162227",
+          "rail": "#1D2D32",
+          "surface": "#25363D",
+          "selected": "#224B45"
+        }
+      }
+    },
+    {
+      "id": "violet",
+      "name": "Violet",
+      "description": "A muted purple accent with soft lavender-gray surfaces.",
+      "accent": "#694BAE",
+      "preview": {
+        "light": {
+          "window": "#EFF0F7",
+          "rail": "#F0F0F9",
+          "surface": "#E7E7F3",
+          "selected": "#CEC8E5"
+        },
+        "dark": {
+          "window": "#1D1E2F",
+          "rail": "#27273E",
+          "surface": "#2E3148",
+          "selected": "#423A6B"
+        }
+      }
+    }
+  ]
+}

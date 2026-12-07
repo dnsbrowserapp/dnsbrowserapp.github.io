@@ -1,0 +1,16 @@
+<!-- Insert inside #themes .container, after the section heading. Keep the existing wallpaper panel and its IDs unchanged. -->
+<div class="theme-type-switch" role="tablist" aria-label="Choose theme type">
+  <button class="theme-type-button active" type="button" role="tab" data-theme-type="wallpaper" aria-selected="true" aria-controls="wallpaper-theme-panel">New Tab Wallpaper</button>
+  <button class="theme-type-button" type="button" role="tab" data-theme-type="browser" aria-selected="false" aria-controls="browser-theme-panel" tabindex="-1">Browser Theme</button>
+</div>
+<!-- Wrap the existing wallpaper catalogue toolbar/grid/loading/empty/note in this panel: -->
+<div id="wallpaper-theme-panel" class="theme-type-panel" data-theme-panel="wallpaper" role="tabpanel">
+  <!-- Existing #theme-search, #theme-filters, #theme-grid, #catalog-loading, #empty-state and wallpaper note go here unchanged. -->
+</div>
+<div id="browser-theme-panel" class="theme-type-panel browser-theme-panel" data-theme-panel="browser" role="tabpanel" hidden>
+  <div class="browser-theme-intro"><div><strong>Change the whole browser look.</strong><p>These built-in palettes recolor browser chrome, tabs, toolbars and settings. Your current Light/Dark mode is kept as-is.</p></div><span class="browser-theme-built-in">Built into DNS Browser 3.0</span></div>
+  <div class="browser-theme-grid" id="browser-theme-grid" aria-live="polite"></div>
+  <div class="browser-theme-loading" id="browser-theme-loading" role="status">Loading browser themes…</div>
+  <div class="browser-theme-empty" id="browser-theme-empty" hidden>Browser themes could not be loaded. Refresh the page and try again.</div>
+  <p class="catalog-note"><span class="note-dot"></span> Browser themes change the interface palette only. New Tab wallpapers remain independent.</p>
+</div>
