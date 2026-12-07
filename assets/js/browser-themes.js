@@ -19,6 +19,8 @@
   let currentThemeId = null;
   let pendingThemeId = null;
   let toastTimer = 0;
+  let pendingApplyTimer = 0;
+  const APPLY_TIMEOUT_MS = 15000;
 
   const el = (tag, className, value) => {
     const node = document.createElement(tag);
@@ -195,10 +197,20 @@
 
       pendingThemeId = id;
       refreshCards();
+      window.clearTimeout(pendingApplyTimer);
+      pendingApplyTimer = window.setTimeout(() => {
+        if (pendingThemeId !== id) return;
+        pendingThemeId = null;
+        refreshCards();
+        notify('DNS Browser did not confirm the theme change. Check that its webuin theme bridge is installed, then try again.', 'error');
+      }, APPLY_TIMEOUT_MS);
+
       try {
         bridge.PostMessage({ type: 'dnsbrowser_apply_browser_theme', themeId: id });
       } catch (error) {
         console.error('[DNS STORE] Browser theme request failed:', error);
+        window.clearTimeout(pendingApplyTimer);
+        pendingApplyTimer = 0;
         pendingThemeId = null;
         refreshCards();
         notify('Could not communicate with DNS Browser. Try again.', 'error');
@@ -216,6 +228,8 @@
       return;
     }
 
+    window.clearTimeout(pendingApplyTimer);
+    pendingApplyTimer = 0;
     pendingThemeId = null;
     if (result.success && allowedIds.has(id)) {
       currentThemeId = id;

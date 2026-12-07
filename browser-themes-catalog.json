@@ -1,0 +1,305 @@
+{
+  "schemaVersion": 1,
+  "themes": [
+    {
+      "id": "classic",
+      "name": "Classic",
+      "description": "The original clean, neutral DNS Browser appearance.",
+      "accent": "#00BFFF",
+      "preview": {
+        "light": {
+          "window": "#FFFFFF",
+          "rail": "#F8F9FA",
+          "surface": "#F1F4F9",
+          "selected": "#E0E0E0"
+        },
+        "dark": {
+          "window": "#202020",
+          "rail": "#252525",
+          "surface": "#282828",
+          "selected": "#404040"
+        }
+      }
+    },
+    {
+      "id": "ruby",
+      "name": "Ruby",
+      "description": "A refined deep-red accent with soft rose-tinted surfaces.",
+      "accent": "#BE3752",
+      "preview": {
+        "light": {
+          "window": "#F2EFF4",
+          "rail": "#F5EFF4",
+          "surface": "#EDE6EC",
+          "selected": "#E4C3CD"
+        },
+        "dark": {
+          "window": "#241C27",
+          "rail": "#322532",
+          "surface": "#382E3D",
+          "selected": "#663144"
+        }
+      }
+    },
+    {
+      "id": "ocean",
+      "name": "Ocean",
+      "description": "A calm blue palette with cool, crisp browser surfaces.",
+      "accent": "#2369AE",
+      "preview": {
+        "light": {
+          "window": "#EDF1F7",
+          "rail": "#ECF2F9",
+          "surface": "#E2EAF3",
+          "selected": "#BCD0E5"
+        },
+        "dark": {
+          "window": "#17212F",
+          "rail": "#1E2B3E",
+          "surface": "#263448",
+          "selected": "#25466B"
+        }
+      }
+    },
+    {
+      "id": "emerald",
+      "name": "Emerald",
+      "description": "A forest-green accent with subtle green-gray surfaces.",
+      "accent": "#1B7554",
+      "preview": {
+        "light": {
+          "window": "#ECF1F4",
+          "rail": "#ECF3F4",
+          "surface": "#E1EAED",
+          "selected": "#B9D3CE"
+        },
+        "dark": {
+          "window": "#162227",
+          "rail": "#1D2D32",
+          "surface": "#25363D",
+          "selected": "#224B45"
+        }
+      }
+    },
+    {
+      "id": "violet",
+      "name": "Violet",
+      "description": "A muted purple accent with soft lavender-gray surfaces.",
+      "accent": "#694BAE",
+      "preview": {
+        "light": {
+          "window": "#EFF0F7",
+          "rail": "#F0F0F9",
+          "surface": "#E7E7F3",
+          "selected": "#CEC8E5"
+        },
+        "dark": {
+          "window": "#1D1E2F",
+          "rail": "#27273E",
+          "surface": "#2E3148",
+          "selected": "#423A6B"
+        }
+      }
+    },
+    {
+      "id": "megumin",
+      "name": "Megumin",
+      "description": "A dramatic crimson-and-charcoal palette inspired by explosive arcane energy, with a bold scarlet accent.",
+      "accent": "#B2233D",
+      "preview": {
+        "light": {
+          "window": "#F8F1F2",
+          "rail": "#F3E8EB",
+          "surface": "#F1E1E6",
+          "selected": "#E4BDC6"
+        },
+        "dark": {
+          "window": "#161216",
+          "rail": "#1D161A",
+          "surface": "#28181E",
+          "selected": "#51212D"
+        }
+      }
+    },
+    {
+      "id": "sakura",
+      "name": "Sakura",
+      "description": "A rich sakura-rose accent with soft pink-tinted browser surfaces.",
+      "accent": "#C0447B",
+      "preview": {
+        "light": {
+          "window": "#F2F0F6",
+          "rail": "#F5F0F6",
+          "surface": "#EDE7F0",
+          "selected": "#E4C6D9"
+        },
+        "dark": {
+          "window": "#241E2A",
+          "rail": "#322637",
+          "surface": "#383042",
+          "selected": "#663755"
+        }
+      }
+    },
+    {
+      "id": "amethyst",
+      "name": "Amethyst",
+      "description": "A rich amethyst accent over cool violet-gray surfaces.",
+      "accent": "#7950B2",
+      "preview": {
+        "light": {
+          "window": "#F0F0F7",
+          "rail": "#F1F1F9",
+          "surface": "#E8E8F4",
+          "selected": "#D2CAE7"
+        },
+        "dark": {
+          "window": "#1E1F2F",
+          "rail": "#29283E",
+          "surface": "#303148",
+          "selected": "#493C6C"
+        }
+      }
+    },
+    {
+      "id": "midnight",
+      "name": "Midnight",
+      "description": "Deep indigo accents with midnight-blue browser chrome and subdued highlights.",
+      "accent": "#4854A3",
+      "preview": {
+        "light": {
+          "window": "#EEF0F7",
+          "rail": "#EEF1F8",
+          "surface": "#E4E8F3",
+          "selected": "#C5CAE3"
+        },
+        "dark": {
+          "window": "#1A1F2E",
+          "rail": "#23283C",
+          "surface": "#2A3247",
+          "selected": "#343E66"
+        }
+      }
+    },
+    {
+      "id": "arctic",
+      "name": "Arctic",
+      "description": "Glacier-teal accents with crisp, ice-cool browser surfaces.",
+      "accent": "#147F98",
+      "preview": {
+        "light": {
+          "window": "#ECF2F7",
+          "rail": "#EBF3F7",
+          "surface": "#E0EBF2",
+          "selected": "#B7D5E0"
+        },
+        "dark": {
+          "window": "#16232D",
+          "rail": "#1C2E3B",
+          "surface": "#243745",
+          "selected": "#1F4F61"
+        }
+      }
+    },
+    {
+      "id": "sunset",
+      "name": "Sunset",
+      "description": "Burnt-orange and sunset-coral accents over warm dusk-tinted surfaces.",
+      "accent": "#BE522D",
+      "preview": {
+        "light": {
+          "window": "#F2F0F3",
+          "rail": "#F5F1F2",
+          "surface": "#EDE8EA",
+          "selected": "#E4CAC4"
+        },
+        "dark": {
+          "window": "#241F24",
+          "rail": "#32282D",
+          "surface": "#383138",
+          "selected": "#663C34"
+        }
+      }
+    },
+    {
+      "id": "amber",
+      "name": "Amber",
+      "description": "Warm golden-amber accents with muted bronze-tinted browser surfaces.",
+      "accent": "#9A6410",
+      "preview": {
+        "light": {
+          "window": "#F1F1F2",
+          "rail": "#F3F2F0",
+          "surface": "#EAE9E8",
+          "selected": "#DACEBD"
+        },
+        "dark": {
+          "window": "#212021",
+          "rail": "#2D2B29",
+          "surface": "#343435",
+          "selected": "#574428"
+        }
+      }
+    },
+    {
+      "id": "rosewood",
+      "name": "Rosewood",
+      "description": "An elegant rosewood-burgundy accent with deep wine-tinted chrome.",
+      "accent": "#8D3D59",
+      "preview": {
+        "light": {
+          "window": "#F0F0F4",
+          "rail": "#F2F0F4",
+          "surface": "#EAE6ED",
+          "selected": "#D7C4CF"
+        },
+        "dark": {
+          "window": "#201D28",
+          "rail": "#2C2633",
+          "surface": "#322F3E",
+          "selected": "#513447"
+        }
+      }
+    },
+    {
+      "id": "mint",
+      "name": "Mint",
+      "description": "Fresh mint-teal accents paired with cool botanical browser surfaces.",
+      "accent": "#167A68",
+      "preview": {
+        "light": {
+          "window": "#ECF2F5",
+          "rail": "#ECF3F5",
+          "surface": "#E1EBEE",
+          "selected": "#B8D4D3"
+        },
+        "dark": {
+          "window": "#162229",
+          "rail": "#1C2D35",
+          "surface": "#243640",
+          "selected": "#1F4D4E"
+        }
+      }
+    },
+    {
+      "id": "graphite",
+      "name": "Graphite",
+      "description": "A restrained graphite accent with polished slate-gray browser surfaces.",
+      "accent": "#5D6E82",
+      "preview": {
+        "light": {
+          "window": "#EFF1F6",
+          "rail": "#EFF2F6",
+          "surface": "#E6EAF0",
+          "selected": "#CBD1DA"
+        },
+        "dark": {
+          "window": "#1C212B",
+          "rail": "#252C38",
+          "surface": "#2D3543",
+          "selected": "#3D4858"
+        }
+      }
+    }
+  ]
+}
