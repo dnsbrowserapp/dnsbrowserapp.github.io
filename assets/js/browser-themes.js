@@ -1,36 +1,230 @@
-/* Load after app-store.js. Existing wallpaper catalogue/install flow remains untouched. */
+/* Load after app-store.js. Supports the complete built-in DNS Browser palette list. */
 (() => {
   'use strict';
-  const $ = s => document.querySelector(s);
-  const $$ = s => Array.from(document.querySelectorAll(s));
-  const ids = new Set(['classic','ruby','ocean','emerald','violet']);
+
+  const $ = selector => document.querySelector(selector);
+  const $$ = selector => Array.from(document.querySelectorAll(selector));
+  const allowedIds = new Set([
+    'classic', 'ruby', 'ocean', 'emerald', 'violet',
+    'megumin', 'sakura', 'amethyst', 'midnight', 'arctic',
+    'sunset', 'amber', 'rosewood', 'mint', 'graphite'
+  ]);
+
   const grid = $('#browser-theme-grid');
   const loading = $('#browser-theme-loading');
   const empty = $('#browser-theme-empty');
   const tabs = $$('[data-theme-type]');
   const panels = $$('[data-theme-panel]');
   const themes = new Map();
-  let current = null, pending = null, toastTimer = 0;
-  function notify(message, type) {
-    let toast = document.querySelector('.browser-theme-toast');
-    if (!toast) { toast = el('div','browser-theme-toast'); toast.setAttribute('role','status'); toast.setAttribute('aria-live','polite'); document.body.appendChild(toast); }
-    toast.textContent = message; toast.className = 'browser-theme-toast show ' + (type || 'info');
-    window.clearTimeout(toastTimer); toastTimer = window.setTimeout(() => toast.classList.remove('show'), 5000);
+  let currentThemeId = null;
+  let pendingThemeId = null;
+  let toastTimer = 0;
+
+  const el = (tag, className, value) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (value !== undefined) node.textContent = value;
+    return node;
+  };
+
+  const getBridge = () => {
+    const bridge = window.CefSharp || window.cefSharp;
+    return bridge && typeof bridge.PostMessage === 'function' ? bridge : null;
+  };
+
+  function notify(message, type = 'info') {
+    let toast = $('.browser-theme-toast');
+    if (!toast) {
+      toast = el('div', 'browser-theme-toast');
+      toast.setAttribute('role', 'status');
+      toast.setAttribute('aria-live', 'polite');
+      document.body.appendChild(toast);
+    }
+
+    toast.textContent = message;
+    toast.className = `browser-theme-toast show ${type}`;
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => toast.classList.remove('show'), 5000);
   }
-  const bridge = () => { const b = window.CefSharp || window.cefSharp; return b && typeof b.PostMessage === 'function' ? b : null; };
-  const el = (tag, cls, value) => { const n = document.createElement(tag); if (cls) n.className = cls; if (value !== undefined) n.textContent = value; return n; };
-  function setType(type) { tabs.forEach(t => { const active=t.dataset.themeType===type; t.classList.toggle('active',active); t.setAttribute('aria-selected',String(active)); t.tabIndex=active?0:-1; }); panels.forEach(p => p.hidden=p.dataset.themePanel!==type); }
-  tabs.forEach(t => t.addEventListener('click',()=>setType(t.dataset.themeType)));
-  $$('[data-open-theme-type]').forEach(a=>a.addEventListener('click',()=>setType(a.dataset.openThemeType)));
-  function card(theme) {
-    const c=el('article','browser-theme-card'); c.dataset.browserThemeCard=theme.id;
-    const preview=el('div','browser-theme-preview');
-    ['light','dark'].forEach(mode=>{ const p=theme.preview[mode], sample=el('div','browser-theme-sample'); sample.style.cssText=`--sample-window:${p.window};--sample-rail:${p.rail};--sample-surface:${p.surface};--sample-selected:${p.selected};--sample-accent:${theme.accent}`; const label=el('span','browser-theme-mode-label',mode); const top=el('div','browser-theme-mini-top'); top.append(el('i','browser-theme-mini-dot'),el('i','browser-theme-mini-line')); const layout=el('div','browser-theme-mini-layout'); const rail=el('div','browser-theme-mini-rail'); rail.append(el('i'),el('i','selected'),el('i')); const main=el('div','browser-theme-mini-main'); main.append(el('div','browser-theme-mini-address'),el('div','browser-theme-mini-tab')); const content=el('div','browser-theme-mini-content'); content.append(el('i'),el('i'),el('i')); main.append(content); layout.append(rail,main); sample.append(label,top,layout); preview.append(sample); });
-    const info=el('div','browser-theme-card-info'), row=el('div','browser-theme-title-row'); row.append(el('h3','',theme.name),el('span','browser-theme-kind','Browser palette')); const desc=el('p','',theme.description), bottom=el('div','browser-theme-card-bottom'); bottom.append(el('span','browser-theme-status','Built-in preset')); const btn=el('button','browser-theme-action','Use theme →'); btn.type='button'; btn.dataset.browserTheme=theme.id; bottom.append(btn); info.append(row,desc,bottom); c.append(preview,info); return c;
+
+  function setThemeType(type) {
+    tabs.forEach(tab => {
+      const active = tab.dataset.themeType === type;
+      tab.classList.toggle('active', active);
+      tab.setAttribute('aria-selected', String(active));
+      tab.tabIndex = active ? 0 : -1;
+    });
+    panels.forEach(panel => {
+      panel.hidden = panel.dataset.themePanel !== type;
+    });
   }
-  function refresh() { if(!grid)return; const hasBridge=!!bridge(); grid.querySelectorAll('[data-browser-theme-card]').forEach(c=>{ const id=c.dataset.browserThemeCard, b=c.querySelector('[data-browser-theme]'), s=c.querySelector('.browser-theme-status'), active=id===current, busy=id===pending; c.classList.toggle('is-current',active); s.textContent=active?'Currently selected':'Built-in preset'; b.disabled=busy||pending!==null||!hasBridge||active; b.textContent=busy?'Applying…':active?'Current theme ✓':hasBridge?'Use theme →':'Open in DNS Browser'; }); }
-  async function load() { if(!grid||grid.dataset.loaded)return; grid.dataset.loaded='1'; try { const r=await fetch('browser-themes/catalog.json?v='+Date.now(),{cache:'no-store'}); if(!r.ok)throw Error('Catalogue request failed ('+r.status+')'); const data=await r.json(); if(!Array.isArray(data.themes))throw Error('Invalid browser theme catalogue'); data.themes.forEach(t=>{ if(!t||!ids.has(t.id)||!/^#[0-9a-f]{6}$/i.test(t.accent||''))return; for(const mode of ['light','dark'])for(const key of ['window','rail','surface','selected'])if(!/^#[0-9a-f]{6}$/i.test(t.preview?.[mode]?.[key]||''))return; themes.set(t.id,t); }); [...themes.values()].forEach(t=>grid.append(card(t))); loading.hidden=true; empty.hidden=themes.size>0; refresh(); if(bridge())bridge().PostMessage({type:'dnsbrowser_get_browser_theme'}); } catch(e) { console.error('[DNS STORE] Browser themes:',e); loading.hidden=true; empty.hidden=false; empty.textContent='Could not load browser themes. Refresh the page and try again.'; } }
-  grid?.addEventListener('click',e=>{ const b=e.target.closest('[data-browser-theme]'); if(!b||b.disabled)return; const id=b.dataset.browserTheme; if(!themes.has(id))return; const api=bridge(); if(!api){ notify('Open this store inside DNS Browser 3.0 to apply a browser theme.','error');return;} pending=id;refresh(); api.PostMessage({type:'dnsbrowser_apply_browser_theme',themeId:id}); });
-  window.addEventListener('dnsbrowser-browser-theme-result',e=>{const r=e.detail||{},id=typeof r.themeId==='string'?r.themeId:''; if(r.isQuery){current=r.success&&ids.has(id)?id:null;refresh();return;} pending=null; if(r.success&&ids.has(id)){current=id; notify((themes.get(id)?.name||id)+' is now applied. Your Light/Dark mode was left unchanged.','success');} else notify(r.message||'Could not apply browser theme.','error'); refresh();});
-  load();
+
+  tabs.forEach(tab => tab.addEventListener('click', () => setThemeType(tab.dataset.themeType)));
+  $$('[data-open-theme-type]').forEach(link => {
+    link.addEventListener('click', () => setThemeType(link.dataset.openThemeType));
+  });
+
+  function createThemeCard(theme) {
+    const card = el('article', 'browser-theme-card');
+    card.dataset.browserThemeCard = theme.id;
+
+    const preview = el('div', 'browser-theme-preview');
+    ['light', 'dark'].forEach(mode => {
+      const colors = theme.preview[mode];
+      const sample = el('div', 'browser-theme-sample');
+      sample.style.cssText =
+        `--sample-window:${colors.window};` +
+        `--sample-rail:${colors.rail};` +
+        `--sample-surface:${colors.surface};` +
+        `--sample-selected:${colors.selected};` +
+        `--sample-accent:${theme.accent};`;
+
+      const label = el('span', 'browser-theme-mode-label', mode);
+      const top = el('div', 'browser-theme-mini-top');
+      top.append(el('i', 'browser-theme-mini-dot'), el('i', 'browser-theme-mini-line'));
+
+      const layout = el('div', 'browser-theme-mini-layout');
+      const rail = el('div', 'browser-theme-mini-rail');
+      rail.append(el('i'), el('i', 'selected'), el('i'));
+
+      const main = el('div', 'browser-theme-mini-main');
+      main.append(el('div', 'browser-theme-mini-address'), el('div', 'browser-theme-mini-tab'));
+      const content = el('div', 'browser-theme-mini-content');
+      content.append(el('i'), el('i'), el('i'));
+      main.append(content);
+
+      layout.append(rail, main);
+      sample.append(label, top, layout);
+      preview.append(sample);
+    });
+
+    const info = el('div', 'browser-theme-card-info');
+    const titleRow = el('div', 'browser-theme-title-row');
+    titleRow.append(el('h3', '', theme.name), el('span', 'browser-theme-kind', 'Browser palette'));
+    const description = el('p', '', theme.description);
+    const footer = el('div', 'browser-theme-card-bottom');
+    footer.append(el('span', 'browser-theme-status', 'Built-in preset'));
+
+    const button = el('button', 'browser-theme-action', 'Use theme →');
+    button.type = 'button';
+    button.dataset.browserTheme = theme.id;
+    footer.append(button);
+
+    info.append(titleRow, description, footer);
+    card.append(preview, info);
+    return card;
+  }
+
+  function refreshCards() {
+    if (!grid) return;
+    const hasBridge = !!getBridge();
+
+    grid.querySelectorAll('[data-browser-theme-card]').forEach(card => {
+      const id = card.dataset.browserThemeCard;
+      const button = card.querySelector('[data-browser-theme]');
+      const status = card.querySelector('.browser-theme-status');
+      const active = id === currentThemeId;
+      const busy = id === pendingThemeId;
+
+      card.classList.toggle('is-current', active);
+      status.textContent = active ? 'Currently selected' : 'Built-in preset';
+      button.disabled = busy || pendingThemeId !== null || !hasBridge || active;
+      button.textContent = busy
+        ? 'Applying…'
+        : active
+          ? 'Current theme ✓'
+          : hasBridge
+            ? 'Use theme →'
+            : 'Open in DNS Browser';
+    });
+  }
+
+  function validPreview(theme) {
+    if (!theme || !allowedIds.has(theme.id) || !/^#[0-9a-f]{6}$/i.test(theme.accent || '')) return false;
+    return ['light', 'dark'].every(mode =>
+      ['window', 'rail', 'surface', 'selected'].every(key =>
+        /^#[0-9a-f]{6}$/i.test(theme.preview?.[mode]?.[key] || '')
+      )
+    );
+  }
+
+  async function loadThemes() {
+    if (!grid || grid.dataset.loaded) return;
+    grid.dataset.loaded = '1';
+
+    try {
+      const response = await fetch(`browser-themes/catalog.json?v=${Date.now()}`, { cache: 'no-store' });
+      if (!response.ok) throw new Error(`Catalogue request failed (${response.status})`);
+      const data = await response.json();
+      if (!Array.isArray(data.themes)) throw new Error('Invalid browser theme catalogue');
+
+      data.themes.forEach(theme => {
+        if (validPreview(theme)) themes.set(theme.id, theme);
+      });
+
+      [...themes.values()].forEach(theme => grid.append(createThemeCard(theme)));
+      if (loading) loading.hidden = true;
+      if (empty) empty.hidden = themes.size > 0;
+      refreshCards();
+
+      const bridge = getBridge();
+      if (bridge) bridge.PostMessage({ type: 'dnsbrowser_get_browser_theme' });
+    } catch (error) {
+      console.error('[DNS STORE] Browser themes:', error);
+      if (loading) loading.hidden = true;
+      if (empty) {
+        empty.hidden = false;
+        empty.textContent = 'Could not load browser themes. Refresh the page and try again.';
+      }
+    }
+  }
+
+  if (grid) {
+    grid.addEventListener('click', event => {
+      const button = event.target.closest('[data-browser-theme]');
+      if (!button || button.disabled) return;
+
+      const id = button.dataset.browserTheme;
+      if (!themes.has(id)) return;
+
+      const bridge = getBridge();
+      if (!bridge) {
+        notify('Open this store inside DNS Browser 3.0 to apply a browser theme.', 'error');
+        return;
+      }
+
+      pendingThemeId = id;
+      refreshCards();
+      try {
+        bridge.PostMessage({ type: 'dnsbrowser_apply_browser_theme', themeId: id });
+      } catch (error) {
+        console.error('[DNS STORE] Browser theme request failed:', error);
+        pendingThemeId = null;
+        refreshCards();
+        notify('Could not communicate with DNS Browser. Try again.', 'error');
+      }
+    });
+  }
+
+  window.addEventListener('dnsbrowser-browser-theme-result', event => {
+    const result = event.detail || {};
+    const id = typeof result.themeId === 'string' ? result.themeId : '';
+
+    if (result.isQuery) {
+      currentThemeId = result.success && allowedIds.has(id) ? id : null;
+      refreshCards();
+      return;
+    }
+
+    pendingThemeId = null;
+    if (result.success && allowedIds.has(id)) {
+      currentThemeId = id;
+      notify(`${themes.get(id)?.name || id} is now applied. Your Light/Dark mode was left unchanged.`, 'success');
+    } else {
+      notify(result.message || 'Could not apply browser theme.', 'error');
+    }
+    refreshCards();
+  });
+
+  loadThemes();
 })();
