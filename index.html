@@ -9,6 +9,7 @@
 <link rel="icon" href="https://miveyo.github.io/assets/images/dns-browser-logo.webp">
 <link rel="stylesheet" href="assets/css/app-store.css?v=2">
 <link rel="stylesheet" href="assets/css/app-store-ui.css?v=2">
+<link rel="stylesheet" href="assets/css/browser-themes.css?v=1">
 <script>
 (function () {
     const root = document.documentElement;
@@ -71,7 +72,7 @@
       <span class="brand-copy"><span class="brand-name">DNS BROWSER</span><span class="brand-sub">APPS &amp; CUSTOMIZATION</span></span>
     </a>
     <nav class="nav" aria-label="Primary navigation">
-      <a class="active" href="#themes">New Tab Themes</a>
+      <a class="active" href="#themes">Themes</a>
       <a class="nav-disabled" href="#coming-soon" aria-disabled="true">Apps <span class="mini-soon">Soon</span></a>
       <a href="#how-it-works">How it works</a>
       <a class="nav-cta" href="https://miveyo.github.io/dns-browser.html">About DNS Browser <span aria-hidden="true">↗</span></a>
@@ -79,7 +80,7 @@
     <details class="mobile-menu">
       <summary>Menu ☰</summary>
       <div class="mobile-links">
-        <a href="#themes">New Tab Themes</a><a href="#coming-soon">Apps — Coming soon</a>
+        <a href="#themes">Themes</a><a href="#coming-soon">Apps — Coming soon</a>
         <a href="#how-it-works">How it works</a><a href="https://miveyo.github.io/dns-browser.html">About DNS Browser</a>
       </div>
     </details>
@@ -92,7 +93,7 @@
     <div class="hero-copy">
       <div class="eyebrow"><span class="eyebrow-dot"></span>The DNS Browser collection</div>
       <h1>A browser that feels <span>more like yours.</span></h1>
-      <p class="lead">Discover new looks for your new tab page. Find a theme you like and make DNS Browser feel at home.</p>
+      <p class="lead">Choose a new tab wallpaper or a browser-wide color theme. Make DNS Browser feel at home.</p>
       <div class="hero-actions"><a class="btn" href="#themes">Explore themes <span aria-hidden="true">→</span></a><a class="btn secondary" href="#how-it-works">How it works</a></div>
       <div class="hero-meta"><span class="meta-check">✓</span> Made for DNS Browser 3.0 <span class="meta-separator"></span><span class="meta-muted">More app types are on the way</span></div>
     </div>
@@ -108,7 +109,7 @@
           <div class="window-caption">Your new tab. Your style.</div>
         </div>
       </div>
-      <div class="floating-card"><span class="floating-icon">✦</span><span><strong>Make it yours</strong><small>New tab themes</small></span></div>
+      <div class="floating-card"><span class="floating-icon">✦</span><span><strong>Make it yours</strong><small>Wallpapers &amp; browser themes</small></span></div>
       <div class="visual-sparkle sparkle-one">✧</div><div class="visual-sparkle sparkle-two">✦</div>
     </div>
   </div>
@@ -116,7 +117,13 @@
 
 <section class="section" id="themes">
   <div class="container">
-    <div class="section-head"><div><div class="eyebrow">Personalize your start page</div><h2>New Tab Themes</h2></div><p>Give your new tab a fresh look with themes made for DNS Browser. Preview a wallpaper, then install it directly into your browser.</p></div>
+    <div class="section-head"><div><div class="eyebrow">Personalize your browser</div><h2>Themes</h2></div><p>Choose a new tab wallpaper or change the look of the entire DNS Browser interface. Both selections stay independent.</p></div>
+    <div class="theme-type-switch" role="tablist" aria-label="Choose theme type">
+      <button class="theme-type-button active" type="button" role="tab" data-theme-type="wallpaper" aria-selected="true" aria-controls="wallpaper-theme-panel">New Tab Wallpaper</button>
+      <button class="theme-type-button" type="button" role="tab" data-theme-type="browser" aria-selected="false" aria-controls="browser-theme-panel" tabindex="-1">Browser Theme</button>
+    </div>
+
+    <div id="wallpaper-theme-panel" class="theme-type-panel" data-theme-panel="wallpaper" role="tabpanel">
     <div class="catalog-toolbar">
       <label class="search-box" for="theme-search"><span aria-hidden="true">⌕</span><input id="theme-search" type="search" placeholder="Search themes..." autocomplete="off"><kbd>Ctrl K</kbd></label>
       <div class="filters" id="theme-filters" role="group" aria-label="Filter themes"></div>
@@ -125,33 +132,45 @@
     <div class="catalog-grid" id="theme-grid" aria-live="polite"></div>
     <div class="catalog-loading" id="catalog-loading" role="status">Loading themes…</div>
     <div class="empty-state" id="empty-state" hidden><div class="empty-icon">⌕</div><h3>No themes found</h3><p>Try another search or choose a different category.</p><button class="btn secondary" type="button" id="clear-filters">Clear filters</button></div>
-    <p class="catalog-note"><span class="note-dot"></span> Browse the published collection. New themes added by Miveyo appear here automatically.</p>
+    <p class="catalog-note"><span class="note-dot"></span> Browse the published wallpaper collection. New wallpapers added by Miveyo appear here automatically.</p>
+    </div>
+
+    <div id="browser-theme-panel" class="theme-type-panel browser-theme-panel" data-theme-panel="browser" role="tabpanel" hidden>
+      <div class="browser-theme-intro">
+        <div><strong>Change the whole browser look.</strong><p>These built-in palettes recolor browser chrome, tabs, toolbars and settings. Your current Light/Dark mode is kept as-is.</p></div>
+        <span class="browser-theme-built-in">Built into DNS Browser 3.0</span>
+      </div>
+      <div class="browser-theme-grid" id="browser-theme-grid" aria-live="polite"></div>
+      <div class="browser-theme-loading" id="browser-theme-loading" role="status">Loading browser themes…</div>
+      <div class="browser-theme-empty" id="browser-theme-empty" hidden>Browser themes could not be loaded. Refresh the page and try again.</div>
+      <p class="catalog-note"><span class="note-dot"></span> Browser themes change the interface palette only. New Tab wallpapers remain independent.</p>
+    </div>
   </div>
 </section>
 
 <section class="section section-soft" id="coming-soon"><div class="container"><div class="feature-band">
-  <div class="feature-copy"><div class="eyebrow eyebrow-light">A growing collection</div><h2>Themes first. More apps later.</h2><p>New Tab Themes are the first supported category. Other DNS Browser apps and add-on types will appear here as they become available.</p></div>
+  <div class="feature-copy"><div class="eyebrow eyebrow-light">A growing collection</div><h2>Themes first. More apps later.</h2><p>Wallpapers and browser-wide color themes are now available. Other DNS Browser apps and add-on types will appear here as they become available.</p></div>
   <div class="coming-stack">
-    <div class="coming-item"><span class="coming-icon">▦</span><span><strong>New Tab Themes</strong><small>First category</small></span><span class="coming-live">Active</span></div>
-    <div class="coming-item muted"><span class="coming-icon">◇</span><span><strong>Browser apps</strong><small>More tools and add-ons</small></span><span class="coming-soon">Coming soon</span></div>
+    <div class="coming-item"><span class="coming-icon">▦</span><span><strong>New Tab Wallpapers</strong><small>Customize the start page</small></span><span class="coming-live">Active</span></div>
+    <div class="coming-item"><span class="coming-icon">◇</span><span><strong>Browser Themes</strong><small>Change the whole interface</small></span><span class="coming-live">Active</span></div>
     <div class="coming-item muted"><span class="coming-icon">⌘</span><span><strong>More customizations</strong><small>Future possibilities</small></span><span class="coming-soon">Coming soon</span></div>
   </div>
 </div></div></section>
 
 <section class="section" id="how-it-works"><div class="container">
-  <div class="section-head"><div><div class="eyebrow">Simple by design</div><h2>How themes work</h2></div><p>Install a wallpaper right from the DNS Browser Apps catalogue. DNS Browser downloads it, saves your choice, and applies it to your New Tab page.</p></div>
+  <div class="section-head"><div><div class="eyebrow">Simple by design</div><h2>How themes work</h2></div><p>Choose a wallpaper to update your New Tab page, or apply a built-in browser palette to recolor the full interface. The two choices are independent.</p></div>
   <div class="steps-grid">
-    <article class="step-card"><span class="step-number">01</span><div class="step-icon">⌕</div><h3>Find a theme</h3><p>Browse the collection and choose a new tab look that fits your style.</p></article>
-    <article class="step-card"><span class="step-number">02</span><div class="step-icon">↓</div><h3>Press Install</h3><p>DNS Browser receives the theme ID and securely downloads its wallpaper.</p></article>
-    <article class="step-card"><span class="step-number">03</span><div class="step-icon">✦</div><h3>Make it yours</h3><p>Your selection is saved and applied to open New Tab pages automatically.</p></article>
+    <article class="step-card"><span class="step-number">01</span><div class="step-icon">⌕</div><h3>Choose a theme</h3><p>Pick a New Tab wallpaper or a browser-wide color palette.</p></article>
+    <article class="step-card"><span class="step-number">02</span><div class="step-icon">↓</div><h3>Install or apply</h3><p>Wallpapers are downloaded. Built-in browser palettes are applied directly.</p></article>
+    <article class="step-card"><span class="step-number">03</span><div class="step-icon">✦</div><h3>Make it yours</h3><p>Wallpapers change new tabs; browser themes recolor tabs, toolbars and settings.</p></article>
   </div>
-  <div class="integration-callout integration-connected"><span class="callout-icon">✓</span><span><strong>One-click installation is connected.</strong> Choose an available theme and DNS Browser will download it, save your selection, and apply it to your New Tab page.</span></div>
+  <div class="integration-callout integration-connected"><span class="callout-icon">✓</span><span><strong>Theme selection is connected.</strong> Choose a wallpaper to install it, or apply a built-in browser palette while keeping your current Light/Dark mode.</span></div>
 </div></section>
 </main>
 
 <footer class="site-footer"><div class="container footer-inner">
   <div class="footer-brand-block"><a class="brand footer-brand" href="#"><span class="brand-mark">D</span><span class="brand-copy"><span class="brand-name">DNS BROWSER</span><span class="brand-sub">APPS &amp; CUSTOMIZATION</span></span></a><p>Made for DNS Browser by Miveyo.</p><span class="footer-copy">© 2026 Miveyo. All rights reserved.</span></div>
-  <div class="footer-links"><a href="#themes">New Tab Themes</a><a href="#coming-soon">Coming soon</a><a href="#how-it-works">How it works</a><a href="admin/">Admin ↗</a><a href="https://miveyo.github.io/">Miveyo ↗</a></div>
+  <div class="footer-links"><a href="#themes">Themes</a><a href="#coming-soon">Coming soon</a><a href="#how-it-works">How it works</a><a href="admin/">Admin ↗</a><a href="https://miveyo.github.io/">Miveyo ↗</a></div>
 </div></footer>
 </div>
 
@@ -163,5 +182,6 @@
 </div>
 <dialog class="theme-dialog" id="theme-dialog"><form method="dialog"><button class="dialog-close" aria-label="Close preview">×</button></form><div class="dialog-art" id="dialog-art"></div><div class="dialog-body"><span class="pill">Theme preview</span><h2 id="dialog-title">Theme name</h2><p id="dialog-description">Theme description</p><button class="btn" type="button" id="dialog-install">Install theme <span aria-hidden="true">→</span></button></div></dialog>
 <script src="assets/js/app-store.js?v=7" defer></script>
+<script src="assets/js/browser-themes.js?v=1" defer></script>
 </body>
 </html>
