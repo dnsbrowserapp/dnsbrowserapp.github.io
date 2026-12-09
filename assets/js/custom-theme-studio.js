@@ -69,6 +69,7 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
     profile: null,
     editingMode: 'light',
     previewMode: 'light',
+    previewView: 'settings',
     backgroundMode: 'color',
     wallpaperFile: null,
     wallpaperObjectUrl: '',
@@ -273,6 +274,24 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
     updateDraftStorage();
   }
 
+  function setPreviewView(view) {
+    if (!['settings', 'newtab'].includes(view)) return;
+    state.previewView = view;
+    $$('[data-preview-view]').forEach(button => {
+      const active = button.dataset.previewView === view;
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+    const settingsSidebar = $('.preview-settings-sidebar');
+    const settingsView = $('#preview-settings-view');
+    const newTabView = $('#preview-newtab-view');
+    if (settingsSidebar) settingsSidebar.hidden = view !== 'settings';
+    if (settingsView) settingsView.hidden = view !== 'settings';
+    if (newTabView) newTabView.hidden = view !== 'newtab';
+    const addressText = $('#studio-preview-address-text');
+    if (addressText) addressText.textContent = view === 'settings' ? 'dns://settings' : 'dns://newtab';
+  }
+
   function updatePreview() {
     const preview = $('#studio-browser-preview');
     if (!preview) return;
@@ -302,18 +321,22 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
     preview.dataset.previewMode = state.previewMode;
 
     const page = $('#studio-preview-page');
-    if (state.backgroundMode === 'image' && state.wallpaperObjectUrl) {
-      page.style.backgroundImage = `linear-gradient(0deg, #07111a26, #07111a26), url("${state.wallpaperObjectUrl}")`;
-      page.style.backgroundSize = 'cover';
-      page.style.backgroundPosition = 'center';
-    } else {
-      page.style.backgroundImage = 'none';
-      page.style.backgroundColor = themeData.newTab.color;
+    if (page) {
+      if (state.backgroundMode === 'image' && state.wallpaperObjectUrl) {
+        page.style.backgroundImage = `linear-gradient(0deg, #07111a26, #07111a26), url("${state.wallpaperObjectUrl}")`;
+        page.style.backgroundSize = 'cover';
+        page.style.backgroundPosition = 'center';
+      } else {
+        page.style.backgroundImage = 'none';
+        page.style.backgroundColor = themeData.newTab.color;
+      }
     }
 
     const colorPicker = $('#studio-newtab-color');
     if (colorPicker && colorPicker.value !== themeData.newTab.color) colorPicker.value = themeData.newTab.color;
-    $('#studio-newtab-color-value').textContent = themeData.newTab.color.toUpperCase();
+    const colorValue = $('#studio-newtab-color-value');
+    if (colorValue) colorValue.textContent = themeData.newTab.color.toUpperCase();
+    setPreviewView(state.previewView);
   }
 
   function readCurrentThemeData() {
@@ -1019,6 +1042,7 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
   function wireUi() {
     $$('[data-edit-mode]').forEach(button => button.addEventListener('click', () => setEditingMode(button.dataset.editMode)));
     $$('[data-preview-mode]').forEach(button => button.addEventListener('click', () => setPreviewMode(button.dataset.previewMode)));
+    $$('[data-preview-view]').forEach(button => button.addEventListener('click', () => setPreviewView(button.dataset.previewView)));
     $$('[data-background-mode]').forEach(button => button.addEventListener('click', () => setBackgroundMode(button.dataset.backgroundMode)));
     $$('[data-explore-filter]').forEach(button => button.addEventListener('click', () => setExploreFilter(button.dataset.exploreFilter)));
 

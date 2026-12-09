@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="assets/css/app-store-ui.css?v=2">
 <link rel="stylesheet" href="assets/css/browser-themes.css?v=1">
 <link rel="stylesheet" href="assets/css/store-redesign.css?v=1">
-<link rel="stylesheet" href="assets/css/custom-theme-studio.css?v=1">
+<link rel="stylesheet" href="assets/css/custom-theme-studio.css?v=2">
 <script src="assets/js/miveyo-oauth-config.js?v=1"></script>
 <script>
 (function () {
@@ -217,15 +217,92 @@
         <aside class="studio-preview-column">
           <div class="studio-preview-sticky">
             <div class="studio-preview-head"><div><span class="results-kicker">LIVE PREVIEW</span><h3>Your browser, redesigned</h3></div><span class="studio-live-indicator"><i></i> Live</span></div>
-            <div class="studio-browser-preview" id="studio-browser-preview" data-preview-mode="light">
-              <div class="preview-tabbar"><div class="preview-window-dots"><i></i><i></i><i></i></div><div class="preview-tabs"><span class="preview-tab preview-tab-one">DNS Browser</span><span class="preview-tab preview-tab-two">New Tab</span><span class="preview-tab-add">+</span></div></div>
-              <div class="preview-toolbar"><div class="preview-toolbar-actions"><span>‹</span><span>›</span><span>↻</span></div><div class="preview-address">⌕ &nbsp; https://example.com</div><div class="preview-toolbar-actions"><span>☆</span><span>⋯</span></div></div>
-              <div class="preview-page" id="studio-preview-page">
-                <div class="preview-page-content"><div class="preview-site-mark">D</div><span>DNS BROWSER 3.0</span><h4>Make the browser yours.</h4><p>A small preview of your New Tab surface.</p><div class="preview-search"></div><div class="preview-shortcuts"><i></i><i></i><i></i><i></i></div></div>
+            <div class="studio-browser-preview" id="studio-browser-preview" data-preview-mode="light" aria-label="Live DNS Browser interface preview">
+              <div class="preview-app-rail" aria-hidden="true">
+                <span class="preview-rail-app preview-rail-facebook">f</span>
+                <span class="preview-rail-app preview-rail-youtube">▶</span>
+                <span class="preview-rail-app preview-rail-drive">◢</span>
+                <span class="preview-rail-app preview-rail-globe">◎</span>
+                <span class="preview-rail-app preview-rail-youtube">▶</span>
+                <span class="preview-rail-app preview-rail-ai">✳</span>
+                <span class="preview-rail-app preview-rail-lightning">ϟ</span>
+                <span class="preview-rail-app preview-rail-active">DB</span>
+                <span class="preview-rail-spacer"></span>
+                <span class="preview-rail-add">＋</span>
+              </div>
+
+              <div class="preview-chrome">
+                <div class="preview-history-controls" aria-hidden="true">
+                  <span>‹</span><span>›</span><span>↻</span>
+                </div>
+                <div class="preview-address-wrap">
+                  <span class="preview-dns-mark">DNS</span>
+                  <span class="preview-address-text" id="studio-preview-address-text">dns://settings</span>
+                  <span class="preview-address-extension">♙</span>
+                  <span class="preview-address-chevron">⌄</span>
+                </div>
+                <div class="preview-native-actions" aria-hidden="true">
+                  <span class="preview-mini-avatar">D</span><span>⌂</span><span>⋯</span>
+                </div>
+                <div class="preview-window-actions" aria-hidden="true"><span>−</span><span>□</span><span>×</span></div>
+              </div>
+
+              <div class="preview-browser-content">
+                <aside class="preview-settings-sidebar">
+                  <h4>Settings</h4>
+                  <div class="preview-settings-search">Search settings</div>
+                  <nav class="preview-settings-nav" aria-label="Preview settings navigation">
+                    <span>Account and Security</span>
+                    <span>Appearance</span>
+                    <span>Navigation</span>
+                    <span>Applications</span>
+                    <span>Startup and Accessibility</span>
+                    <span>Update</span>
+                    <span>Advanced</span>
+                    <span>About</span>
+                  </nav>
+                </aside>
+
+                <main class="preview-settings-main" id="preview-settings-view">
+                  <section class="preview-profile-card">
+                    <div class="preview-profile-avatar" aria-hidden="true">
+                      <svg viewBox="0 0 64 64" role="presentation"><circle cx="32" cy="32" r="31"/><path d="M17 51c2-10 8-15 15-15s13 5 15 15"/><circle cx="32" cy="24" r="11"/><path d="M20 19c2-9 22-12 26 1"/></svg>
+                    </div>
+                    <div class="preview-profile-details">
+                      <strong>Your Miveyo Account</strong>
+                      <span>Signed in to DNS Browser</span>
+                      <button type="button" class="preview-sync-button">Sync</button>
+                    </div>
+                  </section>
+
+                  <section class="preview-settings-card" aria-label="Account settings preview">
+                    <div>Manage account</div>
+                    <div>Sync options</div>
+                    <div>Import / Export browser data</div>
+                    <div>Browser's security</div>
+                    <div>Services</div>
+                  </section>
+                </main>
+
+                <main class="preview-newtab-view" id="preview-newtab-view" hidden>
+                  <div class="preview-newtab-content" id="studio-preview-page">
+                    <div class="preview-newtab-brand"><span class="preview-newtab-logo">D</span><span>DNS BROWSER 3.0</span></div>
+                    <h4>Fast. Secure. Yours.</h4>
+                    <div class="preview-newtab-search"><span>⌕</span><span>Search the web...</span><b>→</b></div>
+                    <div class="preview-newtab-shortcuts"><span><i>▦</i>Apps</span><span><i>▶</i>YouTube</span><span><i>◉</i>Sites</span><span><i>＋</i>Add</span></div>
+                  </div>
+                </main>
+              </div>
+            </div>
+            <div class="studio-preview-page-row">
+              <span>Preview page</span>
+              <div class="studio-preview-page-tabs">
+                <button type="button" class="active" data-preview-view="settings" aria-pressed="true">Settings</button>
+                <button type="button" data-preview-view="newtab" aria-pressed="false">New Tab</button>
               </div>
             </div>
             <div class="studio-preview-mode-row"><span>Preview mode</span><div class="studio-preview-modes"><button type="button" class="active" data-preview-mode="light">Light</button><button type="button" data-preview-mode="dark">Dark</button></div></div>
-            <div class="studio-preview-note">The preview is illustrative. The exact control layout follows your installed DNS Browser 3.0 version.</div>
+            <div class="studio-preview-note">A simplified live recreation of the DNS Browser 3.0 layout shown in Settings. Switch to New Tab to preview your selected wallpaper.</div>
             <div class="studio-publish-card"><div class="publish-card-icon">✦</div><div><strong>Share it with the community</strong><p>Publish your design to Explore so other DNS Browser users can try it.</p><button type="button" class="studio-link-button" id="studio-publish-from-preview">Publish your theme →</button></div></div>
           </div>
         </aside>
@@ -289,6 +366,6 @@
 <script src="assets/js/app-store.js?v=8" defer></script>
 <script src="assets/js/browser-themes.js?v=2" defer></script>
 <script src="assets/js/store-theme.js?v=1" defer></script>
-<script type="module" src="assets/js/custom-theme-studio.js?v=1"></script>
+<script type="module" src="assets/js/custom-theme-studio.js?v=2"></script>
 </body>
 </html>
