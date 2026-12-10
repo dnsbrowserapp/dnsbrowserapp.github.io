@@ -48,6 +48,14 @@
       "description": "megumin - Konosuba (AI)",
       "imageUrl": "https://dnsbrowserapp.github.io/themes/megumin/background-d3ef7085acd763c6.png",
       "sha256": "d3ef7085acd763c607b0bf3b049d9c5322acd2bdebda0fe729433faf44f69deb"
+    },
+    {
+      "id": "hanaori-meteor",
+      "name": "hanaori meteor",
+      "category": "Anime",
+      "description": "dark blue crystal knight - hanaori meteor",
+      "imageUrl": "https://dnsbrowserapp.github.io/themes/hanaori-meteor/background-cf53bc90b63b4aab.png",
+      "sha256": "cf53bc90b63b4aabc574c49dbcf907ceb1fec9a851a15bffaa47f7a54d5e8890"
     }
   ]
 }
