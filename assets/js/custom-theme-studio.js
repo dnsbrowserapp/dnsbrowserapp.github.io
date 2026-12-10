@@ -47,21 +47,21 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
     schemaVersion: 1,
     colors: {
       light: {
-        window: '#F2F4F8', tabBar: '#F8FAFC', toolbar: '#FFFFFF', toolbarText: '#354052',
-        toolbarHover: '#EDF2F7', toolbarPressed: '#DDE5EE', tab: '#EDF1F6', tabHover: '#E6EBF2',
-        tabActive: '#FFFFFF', tabText: '#414D5D', selectedText: '#1D2633', addressBar: '#F4F6F9',
-        addressBarBorder: '#D9E1EA', accent: '#0877D8', text: '#1D2633', mutedText: '#667382',
-        border: '#D9E1EA', surface: '#FFFFFF'
+        window: '#FFFFFF', tabBar: '#F8F9FA', toolbar: '#FFFFFF', toolbarText: '#404040',
+        toolbarHover: '#D3D3D3', toolbarPressed: '#E0E0E0', tab: '#F5F5F5', tabHover: '#E5E7EB',
+        tabActive: '#E0E0E0', tabText: '#4B5563', selectedText: '#FFFFFF', addressBar: '#FFFFFF',
+        addressBarBorder: '#E2E2E2', accent: '#00BFFF', text: '#000000', mutedText: '#696969',
+        border: '#808080', surface: '#FFFFFF'
       },
       dark: {
-        window: '#151A22', tabBar: '#1D2430', toolbar: '#202A36', toolbarText: '#E7EDF4',
-        toolbarHover: '#303C4C', toolbarPressed: '#40516A', tab: '#252F3D', tabHover: '#303C4C',
-        tabActive: '#384659', tabText: '#D8E1EC', selectedText: '#FFFFFF', addressBar: '#17212D',
-        addressBarBorder: '#39495B', accent: '#4AA9F2', text: '#E7EDF4', mutedText: '#A4B1BF',
-        border: '#39495B', surface: '#202A36'
+        window: '#202020', tabBar: '#252525', toolbar: '#252525', toolbarText: '#E1E1E1',
+        toolbarHover: '#383838', toolbarPressed: '#454545', tab: '#2B2B2B', tabHover: '#3A3A3A',
+        tabActive: '#404040', tabText: '#C8C8C8', selectedText: '#FFFFFF', addressBar: '#303136',
+        addressBarBorder: '#48494F', accent: '#00BFFF', text: '#EBEBEB', mutedText: '#A5A5A5',
+        border: '#505050', surface: '#303030'
       }
     },
-    newTab: { mode: 'color', color: '#F4F6FA' }
+    newTab: { mode: 'color', color: '#F5F5F5' }
   };
 
   const state = {
@@ -81,7 +81,10 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
     savedIds: new Set(readFavorites()),
     reportThemeId: null,
     pendingApplyId: null,
-    pendingApplyRow: null
+    pendingApplyRow: null,
+    authReady: false,
+    activeThemeType: 'explore',
+    authInitialization: null
   };
 
   let themeData = clone(DEFAULT_THEME);
@@ -428,6 +431,40 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
     return hexDigest(await crypto.subtle.digest('SHA-256', await file.arrayBuffer()));
   }
 
+  function activateThemeType(type) {
+    if (!['explore', 'wallpaper', 'customize'].includes(type)) return;
+    state.activeThemeType = type;
+    $$('[data-theme-type]').forEach(button => {
+      const active = button.dataset.themeType === type;
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-selected', String(active));
+      button.tabIndex = active ? 0 : -1;
+    });
+    $$('[data-theme-panel]').forEach(panel => {
+      panel.hidden = panel.dataset.themePanel !== type;
+    });
+    if (type === 'customize') updatePreview();
+    if (type === 'explore' && !state.exploreRows.length) fetchExplore(true);
+  }
+
+  async function requestThemeType(type) {
+    if (type === 'customize') {
+      if (!state.authReady && state.authInitialization) {
+        try { await state.authInitialization; } catch (_) { }
+      }
+      if (!state.user) {
+        sessionStorage.setItem('miveyo.theme.pending-action', 'customize');
+        beginMiveyoOAuth();
+        return;
+      }
+    }
+    activateThemeType(type);
+  }
+
+  function setExploreTab() {
+    activateThemeType('explore');
+  }
+
   function getBridge() {
     const bridge = window.CefSharp || window.cefSharp;
     return bridge && typeof bridge.PostMessage === 'function' ? bridge : null;
@@ -490,6 +527,57 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       toast('Sending your custom theme to DNS Browser…');
     } catch (error) {
       toast(error.message || 'Could not apply this theme.', 'error');
+    }
+  }
+
+  function decodeBase64Bytes(value) {
+    const binary = atob(String(value || ''));
+    const bytes = new Uint8Array(binary.length);
+    for (let index = 0; index < binary.length; index++) bytes[index] = binary.charCodeAt(index);
+    return bytes;
+  }
+
+  async function importCurrentBrowserTheme(result) {
+    if (!result || !result.success || !validThemeData(result.theme)) {
+      throw new Error(result?.message || 'DNS Browser could not export its current theme.');
+    }
+
+    let importedWallpaper = null;
+    if (result.wallpaperBase64) {
+      const mime = result.wallpaperContentType;
+      if (!['image/png', 'image/jpeg'].includes(mime)) throw new Error('DNS Browser returned an unsupported wallpaper format.');
+      const bytes = decodeBase64Bytes(result.wallpaperBase64);
+      importedWallpaper = new File([bytes], mime === 'image/png' ? 'browser-wallpaper.png' : 'browser-wallpaper.jpg', { type: mime });
+      await validateWallpaper(importedWallpaper);
+    }
+
+    themeData = clone(result.theme);
+    state.backgroundMode = importedWallpaper ? 'image' : 'color';
+    themeData.newTab.mode = state.backgroundMode;
+    $('#studio-title').value = String(result.title || 'Imported browser theme').slice(0, 48);
+    $('#studio-description').value = 'Imported from DNS Browser.';
+    updateDescriptionCount();
+    setWallpaperFile(importedWallpaper);
+    setBackgroundMode(state.backgroundMode);
+    setEditingMode('light');
+    setPreviewMode('light');
+    renderColorFields();
+    updatePreview();
+    updateDraftStorage();
+    toast('Current DNS Browser theme imported. You can edit it now.', 'success');
+  }
+
+  function importCurrentBrowserThemeFromNative() {
+    const bridge = getBridge();
+    if (!bridge) {
+      toast('Open Theme Studio inside DNS Browser 3.0 to import the theme currently in use.', 'error');
+      return;
+    }
+    try {
+      bridge.PostMessage({ type: 'dnsbrowser_export_current_theme' });
+      toast('Reading the current DNS Browser theme…');
+    } catch (error) {
+      toast(error.message || 'Could not contact DNS Browser.', 'error');
     }
   }
 
@@ -707,13 +795,8 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       toast(error.message || 'Could not publish this theme. Check the community SQL setup and try again.', 'error');
     } finally {
       button.disabled = false;
-      button.textContent = 'Publish to Explore ↗';
+      button.textContent = 'Publish';
     }
-  }
-
-  function setExploreTab() {
-    const button = $('[data-theme-type="explore"]');
-    if (button) button.click();
   }
 
   function createPaletteArt(row) {
@@ -1040,6 +1123,13 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
   }
 
   function wireUi() {
+    $$('[data-theme-type]').forEach(button => button.addEventListener('click', () => requestThemeType(button.dataset.themeType)));
+    $$('[data-editor-section]').forEach(button => button.addEventListener('click', () => {
+      const section = button.dataset.editorSection;
+      $$('[data-editor-section]').forEach(item => item.classList.toggle('active', item === button));
+      $('#studio-colors-section').hidden = section !== 'colors';
+      $('#studio-wallpaper-section').hidden = section !== 'wallpaper';
+    }));
     $$('[data-edit-mode]').forEach(button => button.addEventListener('click', () => setEditingMode(button.dataset.editMode)));
     $$('[data-preview-mode]').forEach(button => button.addEventListener('click', () => setPreviewMode(button.dataset.previewMode)));
     $$('[data-preview-view]').forEach(button => button.addEventListener('click', () => setPreviewView(button.dataset.previewView)));
@@ -1070,9 +1160,9 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       importTheme(file).catch(error => toast(error.message || 'Could not import that file.', 'error')).finally(() => { event.target.value = ''; });
     });
     $('#studio-reset').addEventListener('click', resetEditor);
+    $('#studio-import-browser').addEventListener('click', importCurrentBrowserThemeFromNative);
     $('#studio-apply').addEventListener('click', () => applyTheme());
     $('#studio-publish').addEventListener('click', publishTheme);
-    $('#studio-publish-from-preview').addEventListener('click', publishTheme);
     $('#miveyo-auth-button').addEventListener('click', async () => {
       if (!state.user) { beginMiveyoOAuth(); return; }
       const { error } = await supabase.auth.signOut();
@@ -1080,17 +1170,16 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
     });
     $('#explore-search').addEventListener('input', renderExplore);
     $('#explore-my-themes').addEventListener('click', showMyUploads);
-    $('#explore-create-theme').addEventListener('click', () => $('[data-theme-type="customize"]').click());
-    $('#explore-empty-create').addEventListener('click', () => $('[data-theme-type="customize"]').click());
+    $('#explore-create-theme').addEventListener('click', () => requestThemeType('customize'));
+    $('#explore-empty-create').addEventListener('click', () => requestThemeType('customize'));
     $('#explore-load-more').addEventListener('click', () => fetchExplore(false));
     $('#studio-report-submit').addEventListener('click', submitReport);
     $('#studio-report-dialog').addEventListener('click', event => {
       if (event.target === $('#studio-report-dialog')) $('#studio-report-dialog').close();
     });
-    $('#tab-explore').addEventListener('click', () => {
-      if (!state.exploreRows.length) fetchExplore(true);
+    window.addEventListener('dnsbrowser-current-theme-result', event => {
+      importCurrentBrowserTheme(event.detail || {}).catch(error => toast(error.message || 'Could not import the browser theme.', 'error'));
     });
-    $('#tab-customize').addEventListener('click', () => updatePreview());
 
     window.addEventListener('dnsbrowser-custom-theme-result', event => {
       const result = event.detail || {};
@@ -1109,16 +1198,22 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
   async function initializeAuth() {
     const { data } = await supabase.auth.getSession();
     await loadProfile(data.session?.user || null);
+    state.authReady = true;
+
     const pendingAction = sessionStorage.getItem('miveyo.theme.pending-action');
-    if (state.user && pendingAction === 'publish') {
+    if (state.user && pendingAction === 'customize') {
       sessionStorage.removeItem('miveyo.theme.pending-action');
+      activateThemeType('customize');
+    } else if (state.user && pendingAction === 'publish') {
+      sessionStorage.removeItem('miveyo.theme.pending-action');
+      activateThemeType('customize');
       await publishTheme();
     } else if (state.user && pendingAction === 'report') {
       sessionStorage.removeItem('miveyo.theme.pending-action');
       state.reportThemeId = sessionStorage.getItem('miveyo.theme.pending-report-id') || null;
       sessionStorage.removeItem('miveyo.theme.pending-report-id');
       if (state.reportThemeId && /^[0-9a-f-]{36}$/i.test(state.reportThemeId)) {
-        $('#tab-explore').click();
+        activateThemeType('explore');
         const reportDialog = $('#studio-report-dialog');
         if (typeof reportDialog.showModal === 'function') reportDialog.showModal();
       } else {
@@ -1128,11 +1223,16 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       sessionStorage.removeItem('miveyo.theme.pending-action');
       state.exploreMine = true;
       state.currentExploreFilter = 'latest';
+      activateThemeType('explore');
       await fetchExplore(true);
+    } else {
+      activateThemeType('explore');
     }
+
     supabase.auth.onAuthStateChange((_event, session) => {
-      // Avoid doing REST calls inside the auth callback's internal lock.
       queueMicrotask(() => loadProfile(session?.user || null).then(() => {
+        state.authReady = true;
+        if (!state.user && state.activeThemeType === 'customize') activateThemeType('explore');
         if (state.exploreMine) fetchExplore(true);
       }));
     });
@@ -1153,10 +1253,12 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
     updateDescriptionCount();
     updatePreview();
     wireUi();
-    if (state.exploreMine) $('#tab-explore').click();
-    initializeAuth().catch(error => {
+    activateThemeType('explore');
+    state.authInitialization = initializeAuth().catch(error => {
+      state.authReady = true;
       console.warn('[Theme Studio] Miveyo authentication could not be initialized:', error);
       renderAccount();
+      activateThemeType('explore');
     });
     fetchExplore(true);
   }
