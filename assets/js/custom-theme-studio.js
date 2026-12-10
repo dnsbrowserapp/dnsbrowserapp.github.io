@@ -69,7 +69,7 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
     profile: null,
     editingMode: 'light',
     previewMode: 'light',
-    previewView: 'settings',
+    previewView: 'newtab',
     backgroundMode: 'color',
     wallpaperFile: null,
     wallpaperObjectUrl: '',
@@ -802,57 +802,143 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
   function createPaletteArt(row) {
     const data = row.theme_data;
     const light = data.colors.light;
-    const dark = data.colors.dark;
     const art = document.createElement('div');
     art.className = 'explore-card-art';
-    art.style.setProperty('--card-window', light.window);
-    art.style.setProperty('--card-tabbar', light.tabBar);
-    art.style.setProperty('--card-toolbar', light.toolbar);
-    art.style.setProperty('--card-tab', light.tab);
-    art.style.setProperty('--card-tab-text', light.tabText);
-    art.style.setProperty('--card-active', light.tabActive);
-    art.style.setProperty('--card-address', light.addressBar);
-    art.style.setProperty('--card-address-border', light.addressBarBorder);
-    art.style.setProperty('--card-toolbar-text', light.toolbarText);
-    art.style.setProperty('--card-accent', light.accent);
-    art.style.setProperty('--card-newtab', data.newTab.color);
-    art.style.setProperty('--card-border', light.border);
-    art.style.setProperty('--card-text', light.text);
 
+    const paletteVars = {
+      '--card-window': light.window,
+      '--card-tabbar': light.tabBar,
+      '--card-toolbar': light.toolbar,
+      '--card-tab': light.tab,
+      '--card-tab-text': light.tabText,
+      '--card-tab-hover': light.tabHover,
+      '--card-active': light.tabActive,
+      '--card-address': light.addressBar,
+      '--card-address-border': light.addressBarBorder,
+      '--card-toolbar-text': light.toolbarText,
+      '--card-accent': light.accent,
+      '--card-border': light.border,
+      '--card-surface': light.surface,
+      '--card-text': light.text,
+      '--card-muted': light.mutedText
+    };
+    Object.entries(paletteVars).forEach(([name, value]) => art.style.setProperty(name, value));
+
+    // Small recreation of the actual DNS Browser chrome + Settings layout.
+    // Community cards always preview the whole browser palette; wallpapers are
+    // represented by a small badge and never cover the browser UI.
     const mini = document.createElement('div');
     mini.className = 'explore-mini-browser';
-    const tabs = document.createElement('div');
-    tabs.className = 'explore-mini-tabs';
-    tabs.append(document.createElement('i'), document.createElement('i'), document.createElement('i'));
-    const toolbar = document.createElement('div');
-    toolbar.className = 'explore-mini-toolbar';
-    toolbar.appendChild(document.createElement('i'));
-    const page = document.createElement('div');
-    page.className = 'explore-mini-page';
-    page.appendChild(document.createElement('i'));
-    mini.append(tabs, toolbar, page);
+
+    const rail = document.createElement('div');
+    rail.className = 'explore-mini-app-rail';
+    for (let index = 0; index < 5; index++) {
+      const icon = document.createElement('i');
+      icon.className = `explore-mini-app-icon icon-${index + 1}`;
+      rail.appendChild(icon);
+    }
+
+    const shell = document.createElement('div');
+    shell.className = 'explore-mini-shell';
+    const chrome = document.createElement('div');
+    chrome.className = 'explore-mini-chrome';
+    const navigation = document.createElement('span');
+    navigation.className = 'explore-mini-nav-icons';
+    navigation.textContent = '‹  ›  ↻';
+    const address = document.createElement('span');
+    address.className = 'explore-mini-address';
+    address.textContent = 'dns://settings';
+    const actions = document.createElement('span');
+    actions.className = 'explore-mini-chrome-actions';
+    actions.textContent = '⋯';
+    chrome.append(navigation, address, actions);
+
+    const content = document.createElement('div');
+    content.className = 'explore-mini-content';
+    const sidebar = document.createElement('div');
+    sidebar.className = 'explore-mini-settings-sidebar';
+    const settingsTitle = document.createElement('b');
+    settingsTitle.textContent = 'Settings';
+    const search = document.createElement('i');
+    search.className = 'explore-mini-settings-search';
+    const navItems = document.createElement('div');
+    navItems.className = 'explore-mini-settings-nav';
+    for (let index = 0; index < 5; index++) {
+      const item = document.createElement('i');
+      if (index === 1) item.className = 'selected';
+      navItems.appendChild(item);
+    }
+    sidebar.append(settingsTitle, search, navItems);
+
+    const settings = document.createElement('div');
+    settings.className = 'explore-mini-settings-main';
+    const profile = document.createElement('div');
+    profile.className = 'explore-mini-profile-card';
+    const avatar = document.createElement('i');
+    avatar.className = 'explore-mini-profile-avatar';
+    const profileCopy = document.createElement('span');
+    profileCopy.className = 'explore-mini-profile-copy';
+    profileCopy.innerHTML = '<i></i><i></i>';
+    const sync = document.createElement('i');
+    sync.className = 'explore-mini-sync';
+    profile.append(avatar, profileCopy, sync);
+
+    const options = document.createElement('div');
+    options.className = 'explore-mini-options-card';
+    for (let index = 0; index < 5; index++) {
+      options.appendChild(document.createElement('i'));
+    }
+    settings.append(profile, options);
+    content.append(sidebar, settings);
+    shell.append(chrome, content);
+    mini.append(rail, shell);
     art.appendChild(mini);
 
-    if (row.wallpaper_path) {
-      const { data: imageData } = supabase.storage.from(BUCKET).getPublicUrl(row.wallpaper_path);
-      const img = document.createElement('img');
-      img.className = 'explore-wallpaper-thumb';
-      img.src = imageData.publicUrl;
-      img.alt = `${row.title} wallpaper`;
-      img.loading = 'lazy';
-      img.referrerPolicy = 'no-referrer';
-      art.appendChild(img);
-      const label = document.createElement('span');
-      label.className = 'explore-art-label';
-      label.textContent = 'WALLPAPER';
-      art.appendChild(label);
-    } else {
-      const label = document.createElement('span');
-      label.className = 'explore-art-label';
-      label.textContent = `${dark.accent.toUpperCase()} · LIGHT / DARK`;
-      art.appendChild(label);
-    }
+    const label = document.createElement('span');
+    label.className = 'explore-art-label';
+    label.textContent = row.wallpaper_path ? 'BROWSER THEME + WALLPAPER' : 'BROWSER THEME';
+    art.appendChild(label);
     return art;
+  }
+
+  function createPaletteSummary(row) {
+    const summary = document.createElement('div');
+    summary.className = 'explore-palette-summary';
+    const roles = [
+      ['window', 'Window'],
+      ['tabBar', 'Tab bar'],
+      ['toolbar', 'Toolbar'],
+      ['tab', 'Tab'],
+      ['tabActive', 'Active tab'],
+      ['accent', 'Accent']
+    ];
+
+    for (const mode of ['light', 'dark']) {
+      const palette = row.theme_data.colors[mode];
+      const strip = document.createElement('div');
+      strip.className = `explore-palette-strip ${mode}`;
+      const label = document.createElement('span');
+      label.className = 'explore-palette-mode';
+      label.textContent = mode === 'light' ? 'L' : 'D';
+      label.title = mode === 'light' ? 'Light palette' : 'Dark palette';
+      strip.appendChild(label);
+
+      roles.forEach(([key, roleName]) => {
+        const swatch = document.createElement('span');
+        swatch.className = 'explore-palette-swatch';
+        swatch.style.backgroundColor = palette[key];
+        swatch.title = `${mode === 'light' ? 'Light' : 'Dark'} · ${roleName}: ${palette[key].toUpperCase()}`;
+        swatch.setAttribute('aria-label', swatch.title);
+        strip.appendChild(swatch);
+      });
+      summary.appendChild(strip);
+    }
+    return summary;
+  }
+
+  function formatInstallCount(value) {
+    const count = Math.max(0, Number(value) || 0);
+    return `${new Intl.NumberFormat().format(count)} ${count === 1 ? 'install' : 'installs'}`;
   }
 
   function createExploreCard(row) {
@@ -882,6 +968,7 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       }
     });
     top.append(title, save);
+    const paletteSummary = createPaletteSummary(row);
     const description = document.createElement('p');
     description.textContent = row.description || 'A community-made DNS Browser theme.';
     const author = document.createElement('div');
@@ -903,6 +990,14 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
     const authorName = document.createElement('span');
     authorName.textContent = `by ${row.author_name || 'Miveyo user'}`;
     author.appendChild(authorName);
+
+    const stats = document.createElement('div');
+    stats.className = 'explore-card-stats';
+    const installs = document.createElement('span');
+    installs.className = 'explore-install-count';
+    installs.textContent = formatInstallCount(row.apply_count);
+    installs.title = 'Successful installs by unique Miveyo accounts. Each account is counted once.';
+    stats.appendChild(installs);
 
     const actions = document.createElement('div');
     actions.className = 'explore-card-actions';
@@ -943,7 +1038,7 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       actions.appendChild(report);
     }
 
-    body.append(top, description, author, actions);
+    body.append(top, paletteSummary, description, author, stats, actions);
     card.appendChild(body);
     return card;
   }
@@ -1181,16 +1276,45 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       importCurrentBrowserTheme(event.detail || {}).catch(error => toast(error.message || 'Could not import the browser theme.', 'error'));
     });
 
-    window.addEventListener('dnsbrowser-custom-theme-result', event => {
+    window.addEventListener('dnsbrowser-custom-theme-result', async event => {
       const result = event.detail || {};
       state.pendingApplyId = null;
       const appliedRow = state.pendingApplyRow;
       state.pendingApplyRow = null;
+
       if (result.success && appliedRow?.id && state.user) {
-        supabase.rpc('increment_browser_theme_apply_count', { p_theme_id: appliedRow.id })
-          .then(({ error }) => { if (error) console.warn('[Theme Studio] Apply count update failed:', error.message); });
-        appliedRow.apply_count = Number(appliedRow.apply_count || 0) + 1;
+        try {
+          // The database uses PRIMARY KEY (theme_id, user_id), so this user
+          // is counted only once even when they apply the same theme again.
+          const { error: recordError } = await supabase.rpc('increment_browser_theme_apply_count', {
+            p_theme_id: appliedRow.id
+          });
+          if (recordError) throw recordError;
+
+          const { data: latest, error: readError } = await supabase
+            .from('browser_theme_community')
+            .select('apply_count')
+            .eq('id', appliedRow.id)
+            .maybeSingle();
+          if (readError) throw readError;
+
+          if (latest) {
+            appliedRow.apply_count = Number(latest.apply_count) || 0;
+            const cached = state.exploreRows.find(row => row.id === appliedRow.id);
+            if (cached) cached.apply_count = appliedRow.apply_count;
+            if (state.currentExploreFilter === 'popular') {
+              state.exploreRows.sort((left, right) =>
+                Number(right.apply_count || 0) - Number(left.apply_count || 0) ||
+                new Date(right.created_at).getTime() - new Date(left.created_at).getTime()
+              );
+            }
+            renderExplore();
+          }
+        } catch (error) {
+          console.warn('[Theme Studio] Unique-user install count update failed:', error.message);
+        }
       }
+
       toast(result.message || (result.success ? 'Custom theme applied.' : 'Could not apply custom theme.'), result.success ? 'success' : 'error');
     });
   }
