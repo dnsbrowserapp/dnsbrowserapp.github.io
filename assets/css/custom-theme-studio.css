@@ -308,3 +308,33 @@ html.browser-unsupported #store-app{display:flex!important;flex-direction:column
 .explore-install-count{display:inline-flex;align-items:center;gap:4px;}
 .explore-install-count::before{content:'↓';display:inline-grid;place-items:center;width:15px;height:15px;border:1px solid var(--store-line);border-radius:50%;font-size:9px;}
 @media(max-width:520px){.explore-card-art{min-height:170px}.explore-mini-browser{width:91%;min-height:130px}.explore-palette-swatch{width:15px;height:15px;flex-basis:15px}}
+
+
+/* Native palette parity: Settings surfaces are not aliases of the generic window. */
+.preview-app-rail{background:var(--preview-shell-surface,var(--preview-tabbar))!important}
+.preview-settings-sidebar{background:var(--preview-settings-sidebar,var(--preview-tabbar))!important}
+.preview-settings-main{background:var(--preview-settings-bg,var(--preview-window))!important}
+.preview-settings-nav span:first-child{background:var(--preview-settings-nav-hover,var(--preview-tab-hover))!important}
+.preview-settings-nav span:active{background:var(--preview-settings-nav-pressed,var(--preview-active-tab))!important}
+.preview-profile-card{background:var(--preview-settings-card,var(--preview-surface))!important}
+.preview-settings-card{background:var(--preview-settings-panel,var(--preview-surface))!important}
+.preview-settings-card div:hover{background:var(--preview-settings-nav-hover,var(--preview-tab-hover))!important}
+.preview-newtab-search{background:var(--preview-input,var(--preview-address))!important}
+
+.studio-advanced-colors{margin-top:9px;border-top:1px solid var(--store-line);padding-top:7px}
+.studio-advanced-colors summary{width:max-content;max-width:100%;padding:5px 0;color:var(--store-muted);font-size:9px;font-weight:700;cursor:pointer;list-style:none}
+.studio-advanced-colors summary::-webkit-details-marker{display:none}
+.studio-advanced-colors summary::before{content:'+';display:inline-grid;place-items:center;width:15px;height:15px;margin-right:6px;border:1px solid var(--store-line);border-radius:4px;color:var(--store-blue);font-size:11px}
+.studio-advanced-colors[open] summary::before{content:'−'}
+#studio-advanced-color-grid{margin-top:6px}
+
+/* Explore keeps the live browser palette visible and also shows its actual wallpaper. */
+.explore-card-art{display:flex;align-items:center;justify-content:center;min-height:164px;padding:10px 9px;gap:9px}
+.explore-art-layout{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-width:0}
+.explore-mini-browser{width:min(88%,330px);flex:0 1 330px;min-width:0}
+.explore-mini-browser.has-wallpaper{width:auto;flex:1 1 0}
+.explore-wallpaper-preview{position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;flex:0 0 clamp(58px,25%,92px);width:clamp(58px,25%,92px);height:116px;min-width:0;overflow:hidden;margin:0;border:1px solid var(--card-border);border-radius:8px;background:var(--card-surface);box-shadow:0 5px 15px #0713221c}
+.explore-wallpaper-preview img{display:block;width:100%;height:100%;min-height:0;object-fit:cover;background:var(--card-window)}
+.explore-wallpaper-preview figcaption{padding:4px 3px;background:var(--card-tabbar);color:var(--card-muted);font-size:7px;font-weight:750;text-align:center;letter-spacing:.04em}
+.explore-card-art.has-wallpaper .explore-art-label{right:7px;top:6px;bottom:auto}
+@media(max-width:520px){.explore-card-art{min-height:170px}.explore-mini-browser.has-wallpaper{width:auto;flex:1 1 0}.explore-wallpaper-preview{flex-basis:76px;width:76px;height:125px}}

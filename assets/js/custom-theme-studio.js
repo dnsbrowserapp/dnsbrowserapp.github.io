@@ -22,6 +22,8 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
     auth: { flowType: 'pkce', autoRefreshToken: true, persistSession: true, detectSessionInUrl: false }
   });
 
+  // Main controls stay compact. Advanced roles preserve the complete
+  // 43-colour native BrowserThemeManager palette and remain available on demand.
   const ROLE_FIELDS = [
     ['window', 'Browser window'],
     ['tabBar', 'Tab bar / sidebar'],
@@ -43,25 +45,72 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
     ['surface', 'Cards and panels']
   ];
 
+  const ADVANCED_ROLE_FIELDS = [
+    ['surfaceAlt', 'Alternate surface'],
+    ['elevatedSurface', 'Elevated surface'],
+    ['inputBack', 'Input background'],
+    ['hover', 'General hover'],
+    ['pressed', 'General pressed'],
+    ['selected', 'Selected controls'],
+    ['dangerHover', 'Danger hover'],
+    ['dangerText', 'Danger text'],
+    ['panelSurface', 'Panel surface'],
+    ['panelOutline', 'Panel outline'],
+    ['buttonSurface', 'Button surface'],
+    ['buttonHover', 'Button hover'],
+    ['buttonPressed', 'Button pressed'],
+    ['navigationSelected', 'Selected navigation'],
+    ['shellSurface', 'Browser app-rail surface'],
+    ['tabPressed', 'Pressed tab'],
+    ['tabActiveIcon', 'Active tab icon'],
+    ['settingsBackground', 'Settings background'],
+    ['settingsSidebar', 'Settings sidebar'],
+    ['settingsNavHover', 'Settings navigation hover'],
+    ['settingsNavPressed', 'Settings navigation pressed'],
+    ['settingsPanel', 'Settings panel'],
+    ['settingsCard', 'Settings card'],
+    ['settingsPreview', 'Settings preview surface']
+  ];
+
+  const ALL_ROLE_FIELDS = ROLE_FIELDS.concat(ADVANCED_ROLE_FIELDS);
+
   const DEFAULT_THEME = {
-    schemaVersion: 1,
+    schemaVersion: 2,
     colors: {
       light: {
         window: '#FFFFFF', tabBar: '#F8F9FA', toolbar: '#FFFFFF', toolbarText: '#404040',
         toolbarHover: '#D3D3D3', toolbarPressed: '#E0E0E0', tab: '#F5F5F5', tabHover: '#E5E7EB',
         tabActive: '#E0E0E0', tabText: '#4B5563', selectedText: '#FFFFFF', addressBar: '#FFFFFF',
         addressBarBorder: '#E2E2E2', accent: '#00BFFF', text: '#000000', mutedText: '#696969',
-        border: '#808080', surface: '#FFFFFF'
+        border: '#808080', surface: '#FFFFFF', surfaceAlt: '#F5F5F5', elevatedSurface: '#FFFFFF',
+        inputBack: '#FFFFFF', hover: '#D3D3D3', pressed: '#E0E0E0', selected: '#00BFFF',
+        dangerHover: '#FF0000', dangerText: '#FFFFFF', panelSurface: '#F0F0F0', panelOutline: '#808080',
+        buttonSurface: '#FFFFFF', buttonHover: '#FFFFFF', buttonPressed: '#F5F5F5',
+        navigationSelected: '#DCDCDC', shellSurface: '#FFFFFF', tabPressed: '#D1D5DB',
+        tabActiveIcon: '#4B5563', settingsBackground: '#F5F5F5', settingsSidebar: '#EEEEEE',
+        settingsNavHover: '#DCDCDC', settingsNavPressed: '#F5F5F5', settingsPanel: '#F0F0F0',
+        settingsCard: '#FFFFFF', settingsPreview: '#DCDCDC'
       },
       dark: {
         window: '#202020', tabBar: '#252525', toolbar: '#252525', toolbarText: '#E1E1E1',
         toolbarHover: '#383838', toolbarPressed: '#454545', tab: '#2B2B2B', tabHover: '#3A3A3A',
         tabActive: '#404040', tabText: '#C8C8C8', selectedText: '#FFFFFF', addressBar: '#303136',
         addressBarBorder: '#48494F', accent: '#00BFFF', text: '#EBEBEB', mutedText: '#A5A5A5',
-        border: '#505050', surface: '#303030'
+        border: '#505050', surface: '#303030', surfaceAlt: '#282828', elevatedSurface: '#303030',
+        inputBack: '#2B2B2B', hover: '#383838', pressed: '#454545', selected: '#00BFFF',
+        dangerHover: '#5B2525', dangerText: '#FFFFFF', panelSurface: '#303030', panelOutline: '#505050',
+        buttonSurface: '#2D2D2D', buttonHover: '#3A3A3A', buttonPressed: '#454545',
+        navigationSelected: '#3B3B3B', shellSurface: '#202020', tabPressed: '#454545',
+        tabActiveIcon: '#F2F2F2', settingsBackground: '#242424', settingsSidebar: '#2E2E2E',
+        settingsNavHover: '#373737', settingsNavPressed: '#454545', settingsPanel: '#303030',
+        settingsCard: '#282828', settingsPreview: '#3A3A3A'
       }
     },
-    newTab: { mode: 'color', color: '#F5F5F5' }
+    newTab: {
+      mode: 'color',
+      color: '#F5F5F5',
+      colors: { light: '#F5F5F5', dark: '#242424' }
+    }
   };
 
   const state = {
@@ -176,14 +225,56 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       const palette = value.colors[mode];
       if (!palette || typeof palette !== 'object') return false;
       if (!ROLE_FIELDS.every(([key]) => validHex(palette[key]))) return false;
+      if (ADVANCED_ROLE_FIELDS.some(([key]) => palette[key] !== undefined && !validHex(palette[key]))) return false;
     }
-    return ['color', 'image'].includes(value.newTab.mode) && validHex(value.newTab.color);
+    if (!['color', 'image'].includes(value.newTab.mode) || !validHex(value.newTab.color)) return false;
+    if (value.newTab.colors !== undefined) {
+      if (!value.newTab.colors || typeof value.newTab.colors !== 'object' ||
+          !validHex(value.newTab.colors.light) || !validHex(value.newTab.colors.dark)) return false;
+    }
+    return true;
+  }
+
+  // v1 community themes had 18 editable roles and one New Tab colour. Fill the
+  // added native roles from their closest v1 equivalents so old posts still load.
+  function normalizeThemeData(value) {
+    if (!validThemeData(value)) throw new Error('This is not a valid DNS Browser theme document.');
+    const copy = clone(value);
+    const legacyMap = {
+      surfaceAlt: 'surface', elevatedSurface: 'surface', inputBack: 'addressBar',
+      hover: 'tabHover', pressed: 'tabActive', selected: 'tabActive',
+      dangerHover: 'tabActive', dangerText: 'selectedText', panelSurface: 'surface',
+      panelOutline: 'border', buttonSurface: 'surface', buttonHover: 'toolbarHover',
+      buttonPressed: 'toolbarPressed', navigationSelected: 'tabActive', shellSurface: 'tabBar',
+      tabPressed: 'tabActive', tabActiveIcon: 'accent', settingsBackground: 'window',
+      settingsSidebar: 'tabBar', settingsNavHover: 'tabHover', settingsNavPressed: 'tabActive',
+      settingsPanel: 'surface', settingsCard: 'surface', settingsPreview: 'surfaceAlt'
+    };
+    for (const mode of ['light', 'dark']) {
+      const palette = copy.colors[mode];
+      for (const [key, fallbackKey] of Object.entries(legacyMap)) {
+        if (!validHex(palette[key])) palette[key] = validHex(palette[fallbackKey]) ? palette[fallbackKey] : palette.surface;
+      }
+    }
+    const newTab = copy.newTab;
+    if (!newTab.colors || typeof newTab.colors !== 'object') {
+      newTab.colors = { light: newTab.color, dark: newTab.color };
+    } else {
+      if (!validHex(newTab.colors.light)) newTab.colors.light = newTab.color;
+      if (!validHex(newTab.colors.dark)) newTab.colors.dark = newTab.color;
+    }
+    newTab.color = newTab.colors.light;
+    copy.schemaVersion = 2;
+    return copy;
+  }
+
+  function getNewTabColor(mode) {
+    const colors = themeData.newTab?.colors;
+    return validHex(colors?.[mode]) ? colors[mode] : themeData.newTab.color;
   }
 
   function themeSnapshot() {
-    const copy = clone(themeData);
-    copy.schemaVersion = 1;
-    return copy;
+    return normalizeThemeData(themeData);
   }
 
   function updateDraftStorage() {
@@ -200,18 +291,18 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
     try {
       const draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
       if (!draft || !validThemeData(draft.theme_data)) return;
-      themeData = clone(draft.theme_data);
+      themeData = normalizeThemeData(draft.theme_data);
       if (typeof draft.title === 'string') $('#studio-title').value = draft.title.slice(0, 48);
       if (typeof draft.description === 'string') $('#studio-description').value = draft.description.slice(0, 500);
       state.backgroundMode = themeData.newTab.mode;
     } catch (_) { }
   }
 
-  function renderColorFields() {
-    const host = $('#studio-color-grid');
+  function renderColorFieldCollection(hostSelector, fields) {
+    const host = $(hostSelector);
     if (!host) return;
     host.replaceChildren();
-    for (const [key, label] of ROLE_FIELDS) {
+    for (const [key, label] of fields) {
       const wrapper = document.createElement('div');
       wrapper.className = 'studio-color-field';
       const id = `studio-color-${key}`;
@@ -240,6 +331,14 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
     }
   }
 
+  function renderColorFields() {
+    renderColorFieldCollection('#studio-color-grid', ROLE_FIELDS);
+  }
+
+  function renderAdvancedColorFields() {
+    renderColorFieldCollection('#studio-advanced-color-grid', ADVANCED_ROLE_FIELDS);
+  }
+
   function setEditingMode(mode) {
     if (!['light', 'dark'].includes(mode)) return;
     state.editingMode = mode;
@@ -249,6 +348,8 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       button.setAttribute('aria-pressed', String(active));
     });
     renderColorFields();
+    renderAdvancedColorFields();
+    updatePreview();
   }
 
   function setPreviewMode(mode) {
@@ -299,6 +400,7 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
     const preview = $('#studio-browser-preview');
     if (!preview) return;
     const palette = themeData.colors[state.previewMode];
+    const newTabColor = getNewTabColor(state.previewMode);
     const css = {
       '--preview-window': palette.window,
       '--preview-tabbar': palette.tabBar,
@@ -318,7 +420,16 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       '--preview-border': palette.border,
       '--preview-surface': palette.surface,
       '--preview-selected-text': palette.selectedText,
-      '--preview-newtab': themeData.newTab.color
+      '--preview-shell-surface': palette.shellSurface,
+      '--preview-input': palette.inputBack,
+      '--preview-settings-bg': palette.settingsBackground,
+      '--preview-settings-sidebar': palette.settingsSidebar,
+      '--preview-settings-nav-hover': palette.settingsNavHover,
+      '--preview-settings-nav-pressed': palette.settingsNavPressed,
+      '--preview-settings-panel': palette.settingsPanel,
+      '--preview-settings-card': palette.settingsCard,
+      '--preview-settings-preview': palette.settingsPreview,
+      '--preview-newtab': newTabColor
     };
     Object.entries(css).forEach(([key, value]) => preview.style.setProperty(key, value));
     preview.dataset.previewMode = state.previewMode;
@@ -331,14 +442,15 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
         page.style.backgroundPosition = 'center';
       } else {
         page.style.backgroundImage = 'none';
-        page.style.backgroundColor = themeData.newTab.color;
+        page.style.backgroundColor = newTabColor;
       }
     }
 
     const colorPicker = $('#studio-newtab-color');
-    if (colorPicker && colorPicker.value !== themeData.newTab.color) colorPicker.value = themeData.newTab.color;
+    const editingNewTabColor = getNewTabColor(state.editingMode);
+    if (colorPicker && colorPicker.value !== editingNewTabColor) colorPicker.value = editingNewTabColor;
     const colorValue = $('#studio-newtab-color-value');
-    if (colorValue) colorValue.textContent = themeData.newTab.color.toUpperCase();
+    if (colorValue) colorValue.textContent = editingNewTabColor.toUpperCase();
     setPreviewView(state.previewView);
   }
 
@@ -472,8 +584,7 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 
   async function customThemeMessage(row = null) {
     if (row) {
-      const themeDataFromRow = row.theme_data;
-      if (!validThemeData(themeDataFromRow)) throw new Error('This community theme contains invalid colour data.');
+      const themeDataFromRow = normalizeThemeData(row.theme_data);
       let wallpaperUrl = '';
       if (row.wallpaper_path) {
         const pathPattern = /^[0-9a-f-]{36}\/[0-9a-f-]{36}\/wallpaper\.(png|jpg)$/i;
@@ -551,7 +662,7 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       await validateWallpaper(importedWallpaper);
     }
 
-    themeData = clone(result.theme);
+    themeData = normalizeThemeData(result.theme);
     state.backgroundMode = importedWallpaper ? 'image' : 'color';
     themeData.newTab.mode = state.backgroundMode;
     $('#studio-title').value = String(result.title || 'Imported browser theme').slice(0, 48);
@@ -562,6 +673,7 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
     setEditingMode('light');
     setPreviewMode('light');
     renderColorFields();
+    renderAdvancedColorFields();
     updatePreview();
     updateDraftStorage();
     toast('Current DNS Browser theme imported. You can edit it now.', 'success');
@@ -607,8 +719,9 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
     const raw = JSON.parse(await file.text());
     const importedTheme = raw.theme_data || raw;
     if (!validThemeData(importedTheme)) throw new Error('That JSON file is not a supported DNS Browser theme.');
+    const normalizedImportedTheme = normalizeThemeData(importedTheme);
     let importedWallpaper = null;
-    if (importedTheme.newTab.mode === 'image') {
+    if (normalizedImportedTheme.newTab.mode === 'image') {
       if (!raw.wallpaperAsset?.dataBase64 || !['image/png', 'image/jpeg'].includes(raw.wallpaperAsset.type)) {
         throw new Error('This theme uses an image wallpaper, but its JSON file does not include the wallpaper asset.');
       }
@@ -616,13 +729,16 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       importedWallpaper = new File([bytes], raw.wallpaperAsset.name || 'theme-wallpaper', { type: raw.wallpaperAsset.type });
       await validateWallpaper(importedWallpaper);
     }
-    themeData = clone(importedTheme);
+    themeData = normalizedImportedTheme;
     if (typeof raw.title === 'string') $('#studio-title').value = raw.title.slice(0, 48);
     if (typeof raw.description === 'string') $('#studio-description').value = raw.description.slice(0, 500);
     setWallpaperFile(importedWallpaper);
     state.backgroundMode = themeData.newTab.mode;
     setBackgroundMode(state.backgroundMode);
+    setEditingMode('light');
+    setPreviewMode('light');
     renderColorFields();
+    renderAdvancedColorFields();
     updateDescriptionCount();
     updatePreview();
     updateDraftStorage();
@@ -799,11 +915,17 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
     }
   }
 
+  function getCommunityWallpaperUrl(row) {
+    if (!row?.wallpaper_path) return '';
+    if (!/^[0-9a-f-]{36}\/[0-9a-f-]{36}\/wallpaper\.(png|jpg)$/i.test(row.wallpaper_path)) return '';
+    return supabase.storage.from(BUCKET).getPublicUrl(row.wallpaper_path).data.publicUrl || '';
+  }
+
   function createPaletteArt(row) {
-    const data = row.theme_data;
+    const data = normalizeThemeData(row.theme_data);
     const light = data.colors.light;
     const art = document.createElement('div');
-    art.className = 'explore-card-art';
+    art.className = 'explore-card-art' + (row.wallpaper_path ? ' has-wallpaper' : '');
 
     const paletteVars = {
       '--card-window': light.window,
@@ -820,15 +942,23 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       '--card-border': light.border,
       '--card-surface': light.surface,
       '--card-text': light.text,
-      '--card-muted': light.mutedText
+      '--card-muted': light.mutedText,
+      '--card-shell': light.shellSurface,
+      '--card-settings-bg': light.settingsBackground,
+      '--card-settings-sidebar': light.settingsSidebar,
+      '--card-settings-hover': light.settingsNavHover,
+      '--card-settings-panel': light.settingsPanel,
+      '--card-settings-card': light.settingsCard
     };
     Object.entries(paletteVars).forEach(([name, value]) => art.style.setProperty(name, value));
 
     // Small recreation of the actual DNS Browser chrome + Settings layout.
     // Community cards always preview the whole browser palette; wallpapers are
     // represented by a small badge and never cover the browser UI.
+    const layout = document.createElement('div');
+    layout.className = 'explore-art-layout';
     const mini = document.createElement('div');
-    mini.className = 'explore-mini-browser';
+    mini.className = 'explore-mini-browser' + (row.wallpaper_path ? ' has-wallpaper' : '');
 
     const rail = document.createElement('div');
     rail.className = 'explore-mini-app-rail';
@@ -892,7 +1022,26 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
     content.append(sidebar, settings);
     shell.append(chrome, content);
     mini.append(rail, shell);
-    art.appendChild(mini);
+    layout.appendChild(mini);
+
+    const wallpaperUrl = getCommunityWallpaperUrl(row);
+    if (wallpaperUrl) {
+      const wallpaper = document.createElement('figure');
+      wallpaper.className = 'explore-wallpaper-preview';
+      const image = document.createElement('img');
+      image.src = wallpaperUrl;
+      image.alt = `${row.title || 'Community theme'} New Tab wallpaper`;
+      image.loading = 'lazy';
+      image.decoding = 'async';
+      image.referrerPolicy = 'no-referrer';
+      image.addEventListener('error', () => wallpaper.remove(), { once: true });
+      const caption = document.createElement('figcaption');
+      caption.textContent = 'New Tab';
+      wallpaper.append(image, caption);
+      layout.appendChild(wallpaper);
+    }
+
+    art.appendChild(layout);
 
     const label = document.createElement('span');
     label.className = 'explore-art-label';
@@ -1017,7 +1166,7 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
           const extension = row.wallpaper_path.toLowerCase().endsWith('.png') ? 'png' : 'jpg';
           wallpaperFile = new File([data], `wallpaper.${extension}`, { type: data.type || (extension === 'png' ? 'image/png' : 'image/jpeg') });
         }
-        const payload = await buildExportPayload(row.theme_data, row.title, row.description, wallpaperFile);
+        const payload = await buildExportPayload(normalizeThemeData(row.theme_data), row.title, row.description, wallpaperFile);
         downloadJson(`${safeFilename(row.title)}.json`, payload);
       } catch (error) { toast(error.message || 'Could not export this community theme.', 'error'); }
     });
@@ -1234,7 +1383,8 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
     $('#studio-title').addEventListener('input', updateDraftStorage);
     $('#studio-description').addEventListener('input', () => { updateDescriptionCount(); updateDraftStorage(); });
     $('#studio-newtab-color').addEventListener('input', event => {
-      themeData.newTab.color = event.target.value.toUpperCase();
+      themeData.newTab.colors[state.editingMode] = event.target.value.toUpperCase();
+      themeData.newTab.color = themeData.newTab.colors.light;
       updatePreview();
       updateDraftStorage();
     });
@@ -1371,6 +1521,7 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
     try { await restoreWallpaperDraft(); }
     catch (error) { console.warn('[Theme Studio] Local wallpaper draft could not be restored:', error); }
     renderColorFields();
+    renderAdvancedColorFields();
     setEditingMode('light');
     setPreviewMode('light');
     setBackgroundMode(state.backgroundMode);
