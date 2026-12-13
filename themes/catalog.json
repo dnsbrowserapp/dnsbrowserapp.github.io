@@ -64,6 +64,14 @@
       "description": "DNS Browser 3.0 default wallpaper",
       "imageUrl": "https://dnsbrowserapp.github.io/themes/azure-drift/background-0faf0da5fbbc96e9.png",
       "sha256": "0faf0da5fbbc96e9795e26524a22f04ea8aa9265afcfe771df65099b7fbea8bd"
+    },
+    {
+      "id": "azure-drift-dark",
+      "name": "Azure Drift (Dark)",
+      "category": "Minimal",
+      "description": "DNS Browser 3.0 default wallpaper (Dark theme)",
+      "imageUrl": "https://dnsbrowserapp.github.io/themes/azure-drift-dark/background-62a2f7823429ac2b.png",
+      "sha256": "62a2f7823429ac2b8a8e2247784a8b510622a14e78cfee8bff8fc7e274ce9532"
     }
   ]
 }
