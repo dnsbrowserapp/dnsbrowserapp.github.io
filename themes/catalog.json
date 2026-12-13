@@ -59,7 +59,7 @@
     },
     {
       "id": "azure-drift",
-      "name": "Azure Drift",
+      "name": "Azure Drift (Light)",
       "category": "Minimal",
       "description": "DNS Browser 3.0 default wallpaper",
       "imageUrl": "https://dnsbrowserapp.github.io/themes/azure-drift/background-0faf0da5fbbc96e9.png",
