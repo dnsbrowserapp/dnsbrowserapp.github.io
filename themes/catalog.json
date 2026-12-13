@@ -56,6 +56,14 @@
       "description": "dark blue crystal knight - hanaori meteor",
       "imageUrl": "https://dnsbrowserapp.github.io/themes/hanaori-meteor/background-cf53bc90b63b4aab.png",
       "sha256": "cf53bc90b63b4aabc574c49dbcf907ceb1fec9a851a15bffaa47f7a54d5e8890"
+    },
+    {
+      "id": "azure-drift",
+      "name": "Azure Drift",
+      "category": "Minimal",
+      "description": "DNS Browser 3.0 default wallpaper",
+      "imageUrl": "https://dnsbrowserapp.github.io/themes/azure-drift/background-0faf0da5fbbc96e9.png",
+      "sha256": "0faf0da5fbbc96e9795e26524a22f04ea8aa9265afcfe771df65099b7fbea8bd"
     }
   ]
 }
