@@ -242,30 +242,58 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
     const description = $('submit-description').value.trim();
     const version = $('submit-version').value.trim();
     const file = $('submit-package').files?.[0];
+    const screenshotFiles = Array.from($('submit-screenshots')?.files || []);
     const status = $('submit-status'), button = $('submit-confirm');
     if (!name || !description || !version || !file) { status.textContent = 'Complete every field and choose a .mvxp file.'; status.className = 'submit-status error'; return; }
     if (!file.name.toLowerCase().endsWith('.mvxp') || file.size <= 0 || file.size > MAX_PACKAGE_BYTES) {
       status.textContent = 'Choose a non-empty .mvxp package no larger than 50 MB.'; status.className = 'submit-status error'; return;
     }
+    if (screenshotFiles.length > 6) { status.textContent = 'Choose no more than 6 screenshots.'; status.className = 'submit-status error'; return; }
+    for (const image of screenshotFiles) {
+      if (!['image/png', 'image/jpeg', 'image/webp'].includes(image.type) || image.size <= 0 || image.size > 8 * 1024 * 1024) {
+        status.textContent = `${image.name}: choose a PNG, JPEG or WebP image no larger than 8 MB.`; status.className = 'submit-status error'; return;
+      }
+    }
     button.disabled = true; button.textContent = 'Uploading…'; status.textContent = 'Uploading your private submission…'; status.className = 'submit-status';
     const path = `${currentUser.id}/${crypto.randomUUID()}.mvxp`;
     let uploaded = false;
+    let submitted = false;
     try {
       const { error: uploadError } = await supabase.storage.from('dns-browser-apps').upload(path, file, { cacheControl: '3600', upsert: false, contentType: 'application/zip' });
       if (uploadError) throw uploadError;
       uploaded = true;
+      const appId = crypto.randomUUID();
       const metadata = {
-        owner_id: currentUser.id, name, description, version,
+        id: appId, owner_id: currentUser.id, name, description, version,
         author_name: safeText(currentUser.user_metadata?.display_name || currentUser.user_metadata?.name || 'Miveyo user', 120),
         package_path: path, package_size: file.size, status: 'pending'
       };
       const { error: insertError } = await supabase.from('dns_browser_apps').insert(metadata);
       if (insertError) throw insertError;
-      status.textContent = 'Submitted! Your package is private and pending manual review. You can add screenshots in the App Moderation workspace after submission.';
+      submitted = true;
+      let screenshotMessage = '';
+      if (screenshotFiles.length) {
+        try {
+          const { data: sessionData } = await supabase.auth.getSession();
+          const accessToken = sessionData?.session?.access_token;
+          if (!accessToken) throw new Error('Your sign-in session expired.');
+          const screenshotForm = new FormData();
+          screenshotFiles.forEach(image => screenshotForm.append('screenshots', image, image.name));
+          const screenshotResponse = await fetch(`${API_BASE}/api/store/submissions/${encodeURIComponent(appId)}/screenshots`, {
+            method: 'POST', headers: { Authorization: `Bearer ${accessToken}` }, body: screenshotForm, cache: 'no-store', credentials: 'omit'
+          });
+          const screenshotResult = await screenshotResponse.json().catch(() => ({}));
+          if (!screenshotResponse.ok) throw new Error(screenshotResult.error || screenshotResponse.statusText);
+          screenshotMessage = ` ${screenshotFiles.length} screenshot${screenshotFiles.length === 1 ? '' : 's'} uploaded.`;
+        } catch (screenshotError) {
+          screenshotMessage = ` The app was submitted successfully, but screenshot upload failed: ${screenshotError.message}. You can add screenshots later in App Moderation.`;
+        }
+      }
+      status.textContent = `Submitted! Your package is private and pending manual review.${screenshotMessage}`;
       status.className = 'submit-status success';
       $('submit-form').reset(); $('submit-version').value = '1.0.0';
     } catch (error) {
-      if (uploaded) await supabase.storage.from('dns-browser-apps').remove([path]).catch(() => {});
+      if (uploaded && !submitted) await supabase.storage.from('dns-browser-apps').remove([path]).catch(() => {});
       status.textContent = `Submission failed: ${error.message}`; status.className = 'submit-status error';
     } finally { button.disabled = false; button.textContent = 'Upload for review'; }
   }

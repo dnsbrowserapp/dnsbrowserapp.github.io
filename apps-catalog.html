@@ -7,7 +7,7 @@
 <meta name="description" content="Discover community-made HTML apps for DNS Browser 3.0, or submit your own .mvxp app package.">
 <link rel="icon" href="https://miveyo.github.io/assets/images/dns-browser-logo.webp">
 <link rel="stylesheet" href="assets/css/app-store.css?v=2">
-<link rel="stylesheet" href="assets/css/apps-marketplace.css?v=2">
+<link rel="stylesheet" href="assets/css/apps-marketplace.css?v=3">
 <script src="assets/js/miveyo-oauth-config.js?v=2"></script>
 </head>
 <body>
@@ -74,12 +74,14 @@
   <section class="apps-submit" id="submit"><div><p class="eyebrow">MADE SOMETHING?</p><h2>Share it with the community.</h2><p>Upload a <code>.mvxp</code> package. Every submission starts as pending and is reviewed before it can appear publicly.</p><a href="/developers/" class="apps-secondary">Read the developer guide ↗</a></div><div class="submit-card"><div class="submit-icon">↑</div><h3>Publish your app</h3><p>Sign in with your Miveyo Account to submit a package.</p><button id="submit-app" class="apps-primary" type="button">Submit an app</button><small>Maximum package size: 50 MB · Manual review required</small></div></section>
   <footer class="apps-footer"><span>DNS Browser Apps · by Miveyo</span><div><a href="/">Theme Studio</a><a href="/developers/">Developer docs</a><a href="https://miveyo.github.io/">Miveyo</a></div></footer>
 </main>
-<dialog id="submit-dialog" class="apps-dialog"><form id="submit-form"><button class="dialog-close" type="button" id="dialog-close" aria-label="Close">×</button><p class="eyebrow">COMMUNITY SUBMISSION</p><h2>Submit an app</h2><p class="dialog-copy">Your package is private while pending review. Do not include passwords, API secrets, or personal data in the package.</p>
+<dialog id="submit-dialog" class="apps-dialog"><form id="submit-form"><button class="dialog-close" type="button" id="dialog-close" aria-label="Close">×</button><p class="eyebrow">COMMUNITY SUBMISSION</p><h2>Submit an app</h2><p class="dialog-copy">Your package is private while pending review. Add up to six screenshots so people can preview your app after it is approved. Do not include passwords, API secrets, or personal data.</p>
 <label>App name<input id="submit-name" maxlength="80" required placeholder="My DNS Browser app"></label>
 <label>Short description<textarea id="submit-description" maxlength="500" rows="3" required placeholder="What does your app do?"></textarea></label>
 <label>Version<input id="submit-version" maxlength="32" required value="1.0.0"></label>
 <label>Package (.mvxp)<input id="submit-package" type="file" accept=".mvxp,application/zip" required></label>
+<label>Screenshots (optional, up to 6)<input id="submit-screenshots" type="file" accept="image/png,image/jpeg,image/webp" multiple></label>
+<small class="submit-hint">PNG, JPEG or WebP · 8 MB maximum per image · Screenshots are saved with the website store.</small>
 <p id="submit-status" class="submit-status" role="status"></p><button class="apps-primary" id="submit-confirm" type="submit">Upload for review</button>
 </form></dialog>
-<script type="module" src="assets/js/apps-marketplace.js?v=2"></script>
+<script type="module" src="assets/js/apps-marketplace.js?v=3"></script>
 </body></html>

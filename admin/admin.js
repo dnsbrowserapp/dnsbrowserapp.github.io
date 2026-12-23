@@ -465,6 +465,11 @@
         reject.type = 'button'; reject.className = 'reject-app'; reject.textContent = '✕ Reject';
         reject.addEventListener('click', () => changeAppStatus(app, 'rejected', reject));
         actions.append(approve, reject);
+      } else if (app.status === 'published') {
+        const remove = document.createElement('button');
+        remove.type = 'button'; remove.className = 'remove-app'; remove.textContent = 'Remove published app';
+        remove.addEventListener('click', () => removePublishedApp(app, remove));
+        actions.append(remove);
       }
 
       const screenshotEditor = document.createElement('details');
@@ -552,6 +557,21 @@
       button.textContent = original;
       showToast(error.message, 'error');
     } finally { button.disabled = false; }
+  }
+
+  async function removePublishedApp(app, button) {
+    const confirmed = window.confirm(`Permanently remove “${app.name}” from the public store? This also deletes its uploaded .mvxp package, screenshots, details and download counter. This cannot be undone.`);
+    if (!confirmed) return;
+    const original = button.textContent;
+    button.disabled = true; button.textContent = 'Removing…';
+    try {
+      const result = await api('/api/apps/' + encodeURIComponent(app.id), { method: 'DELETE' });
+      showToast(result.message || 'Published app removed.', 'success');
+      await loadApps();
+    } catch (error) {
+      button.disabled = false; button.textContent = original;
+      showToast(error.message, 'error');
+    }
   }
 
   async function changeAppStatus(app, status, button) {

@@ -1,46 +1,39 @@
-# DNS Browser App Store — publisher, screenshots and downloads
+# DNS Browser Store — submission screenshots and app removal update
 
-This patch adds Chrome Web Store-style app cards and app detail pages to the unified DNS Browser storefront.
+This update completes the app marketplace submission and administration flow.
 
 ## Website files
 
-Extract the website ZIP into the root of `dnsbrowserapp/dnsbrowserapp.github.io`, preserving its folders. It updates:
+Upload the contents of this folder to the root of `dnsbrowserapp/dnsbrowserapp.github.io`, preserving folder paths. It includes:
 
-- `apps-catalog.html` — publisher identity, detail view, screenshot gallery and app statistics.
-- `assets/js/apps-marketplace.js` — catalogue loading, publisher profiles, app detail navigation and counted downloads.
-- `assets/css/apps-marketplace.css` — card, publisher and detail-page design.
-- `assets/js/miveyo-oauth-config.js` — adds the public storefront Worker URL; OAuth client values are retained.
-- `admin/index.html`, `admin/admin.js`, `admin/admin.css` — adds screenshot publishing to the existing password-protected App Moderation UI.
-- `apps-data/download-counts.json` — website-hosted download counter data.
-- Small README files under `assets/apps/` and `apps-data/details/`.
+- `index.html` and `assets/css/unified-store.css` — add an **Admin** shortcut to the main unified storefront header.
+- `apps-catalog.html`, `assets/js/apps-marketplace.js`, `assets/css/apps-marketplace.css` — allow app publishers to attach up to six PNG/JPEG/WebP screenshots during submission. Images are stored in the website repository, not Supabase Storage.
+- `admin/admin.js` and `admin/admin.css` — add a **Remove published app** action in App Moderation.
+- Existing marketplace detail, publisher, download-count and screenshot publishing files from the previous patch.
 
-Do not replace the unified `index.html`, `assets/js/unified-store.js`, or Theme Studio files. The existing iframe already loads `apps-catalog.html`.
+The main `index.html` is intentionally included in this update because the Admin shortcut belongs in the unified storefront header. It retains the existing Apps and Themes iframe layout. Do not replace `theme-studio.html`, `assets/js/unified-store.js`, or unrelated site files.
 
-## Cloudflare Worker update
+## Worker update
 
-The separate Worker ZIP contains the updated `cloudflare-worker/src/index.js` and the existing known `wrangler.jsonc`. Replace the `src/index.js` in your local merged admin Worker folder. Keep all existing Cloudflare secrets; no new secret is required. Deploy from that Worker folder with:
+Replace the existing merged admin Worker's `src/index.js` with the `src/index.js` in the separate Worker ZIP, then deploy from the folder containing `wrangler.jsonc`:
 
 ```powershell
 npx.cmd wrangler deploy
 ```
 
-The Worker continues to use the existing `GITHUB_TOKEN`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY` (or legacy `SUPABASE_SERVICE_ROLE_KEY`), `ADMIN_PASSWORD`, and `SESSION_SECRET` secrets. Do not copy secret values into the website.
+Keep the existing Cloudflare secrets. No new secrets or Supabase SQL changes are required.
 
-## How it works
+## New behaviour
 
-- Publisher names, usernames and avatar URLs are read server-side from the existing `public.profiles` table using the existing Supabase Worker secret. Only display name, username and public avatar URL are returned. No email or owner ID is exposed in the public catalogue.
-- Published app cards open a detail page with description, publisher, version, date added, screenshot gallery and total downloads.
-- In `/admin/`, sign in, open **App moderation**, expand **Store screenshots** on an app, choose PNG/JPEG/WebP previews (up to 6 images, 8 MB each), and save. Use **Replace existing screenshots** to swap the current gallery. The Worker writes binaries into `assets/apps/<app-id>/` and metadata into `apps-data/details/<app-id>.json` in this website repository. Screenshots are website files, not Supabase Storage.
-- Public package downloads go through the Cloudflare Worker. After the package is fetched successfully, the Worker increments `apps-data/download-counts.json` in GitHub and returns the new count in `X-App-Download-Count`. No SQL migration or new table is used.
-- Download counts start at zero for existing apps when this tracking is deployed. Downloads made through the old direct Supabase signed URLs are not retroactively included. Only future downloads through the new storefront button are counted.
+- The main storefront header now includes **Admin**, linking to `/admin/`.
+- During app submission, developers can optionally select up to six screenshots (PNG, JPEG or WebP; maximum 8 MB each). The Worker validates the signed-in Supabase user and confirms they own the pending submission before writing screenshots to `assets/apps/<app-id>/` and metadata to `apps-data/details/<app-id>.json` in the website repository.
+- In `/admin/` → **App moderation** → **Published**, each app has a **Remove published app** action. After confirmation, the Worker deletes the app package from the existing `dns-browser-apps` Supabase Storage bucket, removes its website screenshot files and detail metadata, removes its download-count entry, and deletes its database row. This is permanent.
+- The existing admin screenshot editor remains available for adding/replacing screenshots after submission.
 
-## Deploy and test
+## Upload order
 
-1. Upload the Website ZIP contents to the GitHub Pages repository root.
-2. Replace the Worker source and deploy it using Wrangler. Keep existing Worker secrets.
-3. Open `https://dnsbrowserapp.github.io/` and choose **Apps**. Each card should show the publisher avatar/name and current download count.
-4. Open an app card to view its detail page.
-5. In `/admin/` → **App moderation**, upload screenshots for a published app. They will be visible from its detail page after GitHub Pages updates.
-6. Download the app from its detail page. The total should increase after the Worker has written the updated count file.
+1. Upload the Website ZIP contents to the GitHub Pages repository root and commit.
+2. Replace the Worker `src/index.js` and run `npx.cmd wrangler deploy` in the Worker folder.
+3. Wait for GitHub Pages to deploy, then test the Admin link, a new app submission with screenshots, and app removal using a test published app.
 
-No Supabase SQL changes are included or required.
+No database schema or SQL migration is changed.

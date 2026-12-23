@@ -53,3 +53,5 @@ html{min-height:100%;background:#f5f8fb}body{margin:0;min-height:100vh;color:var
 .app-screenshot-editor button:disabled{opacity:.55;cursor:wait}
 .app-screenshot-status{display:block;margin-top:8px;color:#7d8c99;font-size:9px;overflow-wrap:anywhere}
 .app-screenshot-replace{display:flex;align-items:center;gap:7px;margin:6px 0;color:#6c7d8b;font-size:10px;font-weight:650}.app-screenshot-replace input{width:auto;margin:0}
+
+.app-review-actions .remove-app{border-color:#e7b6b2;background:#fff5f4;color:#ad3932}.app-review-actions .remove-app:hover{border-color:#d98a83;background:#ffebe9;color:#922c26}
