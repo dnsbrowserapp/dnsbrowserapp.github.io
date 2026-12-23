@@ -466,7 +466,28 @@
         reject.addEventListener('click', () => changeAppStatus(app, 'rejected', reject));
         actions.append(approve, reject);
       }
-      card.append(top, description, meta, actions);
+
+      const screenshotEditor = document.createElement('details');
+      screenshotEditor.className = 'app-screenshot-editor';
+      const screenshotSummary = document.createElement('summary');
+      screenshotSummary.textContent = '＋ Store screenshots';
+      const screenshotHelp = document.createElement('p');
+      screenshotHelp.textContent = 'Upload up to 6 PNG, JPEG or WebP preview images (8 MB each). They are saved as files in the website repository, not Supabase.';
+      const screenshotInput = document.createElement('input');
+      screenshotInput.type = 'file'; screenshotInput.accept = 'image/png,image/jpeg,image/webp'; screenshotInput.multiple = true;
+      screenshotInput.setAttribute('aria-label', 'Choose app store screenshots');
+      const replaceLabel = document.createElement('label');
+      replaceLabel.className = 'app-screenshot-replace';
+      const replaceInput = document.createElement('input'); replaceInput.type = 'checkbox';
+      replaceLabel.append(replaceInput, document.createTextNode(' Replace existing screenshots'));
+      const screenshotStatus = document.createElement('small');
+      screenshotStatus.className = 'app-screenshot-status';
+      screenshotStatus.textContent = 'Screenshots appear on this app’s public detail page.';
+      const screenshotUpload = document.createElement('button');
+      screenshotUpload.type = 'button'; screenshotUpload.textContent = 'Save screenshots to website';
+      screenshotUpload.addEventListener('click', () => saveAppScreenshots(app, screenshotInput, replaceInput, screenshotUpload, screenshotStatus));
+      screenshotEditor.append(screenshotSummary, screenshotHelp, screenshotInput, replaceLabel, screenshotUpload, screenshotStatus);
+      card.append(top, description, meta, actions, screenshotEditor);
       appsList.append(card);
     }
   }
@@ -479,6 +500,30 @@
     appRows = Array.isArray(data.apps) ? data.apps : [];
     renderApps();
     appsUpdated.textContent = 'Updated ' + new Date().toLocaleTimeString();
+  }
+
+  async function saveAppScreenshots(app, input, replaceInput, button, status) {
+    if (!sessionToken) { showToast('Your admin session expired. Sign in again.', 'error'); return; }
+    const files = Array.from(input.files || []);
+    if (!files.length) { status.textContent = 'Choose one or more screenshots first.'; return; }
+    if (files.length > 6) { status.textContent = 'Choose no more than 6 screenshots at once.'; return; }
+    const form = new FormData();
+    files.forEach(file => form.append('screenshots', file, file.name));
+    form.set('replaceExisting', String(!!replaceInput.checked));
+    button.disabled = true; button.textContent = 'Uploading to website…';
+    status.textContent = 'Uploading images and saving their website paths…';
+    try {
+      const result = await api('/api/apps/' + encodeURIComponent(app.id) + '/details', { method: 'PUT', body: form });
+      status.textContent = result.message || 'Screenshots saved to the website.';
+      showToast(result.message || 'Screenshots saved to the website.', 'success');
+      input.value = '';
+      replaceInput.checked = false;
+    } catch (error) {
+      status.textContent = error.message;
+      showToast(error.message, 'error');
+    } finally {
+      button.disabled = false; button.textContent = 'Save screenshots to website';
+    }
   }
 
   async function downloadAppPackage(app, button) {
