@@ -1,0 +1,13 @@
+--- a/index.html
++++ b/index.html
+@@
+     <nav class="nav" aria-label="Primary navigation">
+       <a class="active" href="#themes" aria-current="page">Themes</a>
++      <a href="/apps.html">Apps</a>
+       <a href="https://miveyo.github.io/dns-browser.html">DNS Browser</a>
+@@
+         <div class="mobile-links">
+           <a href="#themes">Theme Studio</a>
++          <a href="/apps.html">DNS Browser Apps</a>
+           <a href="https://miveyo.github.io/dns-browser.html">DNS Browser</a>
+*** End Patch

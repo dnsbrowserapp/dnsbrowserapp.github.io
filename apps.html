@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffffff"><meta name="robots" content="index,follow">
+<title>DNS Browser Apps | DNS Browser</title>
+<meta name="description" content="Discover community-made HTML apps for DNS Browser 3.0, or submit your own .mvxp app package.">
+<link rel="icon" href="https://miveyo.github.io/assets/images/dns-browser-logo.webp">
+<link rel="stylesheet" href="assets/css/app-store.css?v=2">
+<link rel="stylesheet" href="assets/css/apps-marketplace.css?v=1">
+<script src="assets/js/miveyo-oauth-config.js?v=1"></script>
+</head>
+<body>
+<header class="apps-header"><div class="apps-wrap apps-nav">
+  <a class="apps-brand" href="/" aria-label="DNS Browser Theme Studio"><img src="https://miveyo.github.io/assets/images/dns-browser-logo.webp" alt=""><span><b>DNS BROWSER</b><small>APP MARKETPLACE</small></span></a>
+  <nav aria-label="Main navigation"><a href="/">Theme Studio</a><a class="active" href="/apps.html">Apps</a><a href="/developers/">Developers</a></nav>
+  <div class="apps-nav-actions"><button id="theme-toggle" class="apps-theme-toggle" type="button" aria-label="Toggle colour theme">◐</button><button id="account-button" class="apps-account" type="button">Sign in</button></div>
+</div></header>
+<main class="apps-wrap">
+  <section class="apps-hero"><div><p class="eyebrow">THE DNS BROWSER ECOSYSTEM</p><h1>Apps, made for<br><span>your browser.</span></h1><p class="apps-lead">Discover lightweight HTML apps built for DNS Browser 3.0. Install locally, keep control of permissions, and make your browser yours.</p><div class="apps-hero-actions"><a class="apps-primary" href="#catalog">Explore apps <span>↓</span></a><a class="apps-secondary" href="/developers/">Build an app ↗</a></div></div><div class="apps-hero-art" aria-hidden="true"><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="app-tile tile-main">▦<small>DNS APPS</small></div><div class="app-tile tile-a">✦</div><div class="app-tile tile-b">⌘</div><div class="app-tile tile-c">◈</div></div></section>
+  <section id="catalog" class="apps-catalog"><div class="apps-section-head"><div><p class="eyebrow">COMMUNITY COLLECTION</p><h2>Explore apps</h2><p>Only reviewed and published packages appear in this catalogue. Download a package, then install it in DNS Browser under Settings → DNS Browser Apps.</p></div><button id="submit-app-top" class="apps-primary" type="button">Submit an app +</button></div>
+    <div class="apps-toolbar"><label class="apps-search"><span>⌕</span><input id="app-search" type="search" placeholder="Search apps by name or description…" autocomplete="off"></label><div class="apps-sort"><label for="app-sort">Sort</label><select id="app-sort"><option value="newest">Recently published</option><option value="name">Name A–Z</option></select></div></div>
+    <div id="apps-grid" class="apps-grid" aria-live="polite"><div class="apps-loading">Loading the app catalogue…</div></div>
+    <div id="apps-empty" class="apps-empty" hidden><span>▦</span><h3>No apps found</h3><p>Try a different search, or be the first to submit an app.</p></div>
+    <p id="apps-error" class="apps-error" role="alert" hidden></p>
+  </section>
+  <section class="apps-submit" id="submit"><div><p class="eyebrow">MADE SOMETHING?</p><h2>Share it with the community.</h2><p>Upload a <code>.mvxp</code> package. Every submission starts as pending and is reviewed before it can appear publicly.</p><a href="/developers/" class="apps-secondary">Read the developer guide ↗</a></div><div class="submit-card"><div class="submit-icon">↑</div><h3>Publish your app</h3><p>Sign in with your Miveyo Account to submit a package.</p><button id="submit-app" class="apps-primary" type="button">Submit an app</button><small>Maximum package size: 50 MB · Manual review required</small></div></section>
+  <footer class="apps-footer"><span>DNS Browser Apps · by Miveyo</span><div><a href="/">Theme Studio</a><a href="/developers/">Developer docs</a><a href="https://miveyo.github.io/">Miveyo</a></div></footer>
+</main>
+<dialog id="submit-dialog" class="apps-dialog"><form id="submit-form"><button class="dialog-close" type="button" id="dialog-close" aria-label="Close">×</button><p class="eyebrow">COMMUNITY SUBMISSION</p><h2>Submit an app</h2><p class="dialog-copy">Your package is private while pending review. Do not include passwords, API secrets, or personal data in the package.</p>
+<label>App name<input id="submit-name" maxlength="80" required placeholder="My DNS Browser app"></label>
+<label>Short description<textarea id="submit-description" maxlength="500" rows="3" required placeholder="What does your app do?"></textarea></label>
+<label>Version<input id="submit-version" maxlength="32" required value="1.0.0"></label>
+<label>Package (.mvxp)<input id="submit-package" type="file" accept=".mvxp,application/zip" required></label>
+<p id="submit-status" class="submit-status" role="status"></p><button class="apps-primary" id="submit-confirm" type="submit">Upload for review</button>
+</form></dialog>
+<script type="module" src="assets/js/apps-marketplace.js?v=1"></script>
+</body></html>
