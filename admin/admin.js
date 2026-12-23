@@ -327,13 +327,17 @@
   });
 
   $('#refresh-button').addEventListener('click', async () => {
-    try { await loadThemes(); showToast('Catalogue refreshed.', 'success'); }
-    catch (error) { showToast(error.message, 'error'); }
+    try {
+      if (activeWorkspace === 'apps') { await loadApps(); showToast('App submissions refreshed.', 'success'); }
+      else { await loadThemes(); showToast('Theme catalogue refreshed.', 'success'); }
+    } catch (error) { showToast(error.message, 'error'); }
   });
 
   $('#logout-button').addEventListener('click', () => {
     sessionToken = null;
     currentThemes = [];
+    appRows = [];
+    setWorkspace('themes', false);
     resetForm();
     showLogin();
   });
@@ -354,4 +358,179 @@
     sessionToken = null;
     if (previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
   });
+
+  // DNS Browser Apps moderation uses the same Worker-issued admin session as Theme Studio.
+  let activeWorkspace = 'themes';
+  let appRows = [];
+  const appsWorkspace = $('#apps-workspace');
+  const themeWorkspace = $('#theme-workspace');
+  const appsList = $('#apps-review-list');
+  const appsFilter = $('#apps-status-filter');
+  const appsCount = $('#apps-review-count');
+  const appsUpdated = $('#apps-review-updated');
+
+  function setWorkspace(name, load = true) {
+    activeWorkspace = name === 'apps' ? 'apps' : 'themes';
+    const isApps = activeWorkspace === 'apps';
+    themeWorkspace.hidden = isApps;
+    appsWorkspace.hidden = !isApps;
+    $('#workspace-themes-button').classList.toggle('active', !isApps);
+    $('#workspace-apps-button').classList.toggle('active', isApps);
+    $('#workspace-themes-button').setAttribute('aria-selected', String(!isApps));
+    $('#workspace-apps-button').setAttribute('aria-selected', String(isApps));
+    if (load) {
+      if (isApps) loadApps().catch(error => showToast(error.message, 'error'));
+      else loadThemes().catch(error => showToast(error.message, 'error'));
+    }
+  }
+
+  function appBytes(value) {
+    const bytes = Number(value) || 0;
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(0) + ' KB';
+    return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+  }
+
+  function appDate(value) {
+    const date = value ? new Date(value) : null;
+    return date && !Number.isNaN(date.getTime()) ? date.toLocaleString() : 'Unknown';
+  }
+
+  function renderApps() {
+    appsList.replaceChildren();
+    appsCount.textContent = appRows.length + (appRows.length === 1 ? ' submission' : ' submissions');
+    if (!appRows.length) {
+      const empty = document.createElement('div');
+      empty.className = 'app-review-empty';
+      const strong = document.createElement('strong');
+      strong.textContent = appsFilter.value === 'pending' ? 'Nothing waiting for review' : 'No apps in this category';
+      const copy = document.createElement('span');
+      copy.textContent = appsFilter.value === 'pending'
+        ? 'New .mvxp submissions will appear here after developers upload them.'
+        : 'There are no app submissions with this status yet.';
+      empty.append(strong, copy);
+      appsList.append(empty);
+      return;
+    }
+
+    for (const app of appRows) {
+      const card = document.createElement('article');
+      card.className = 'app-review-card';
+      const top = document.createElement('div');
+      top.className = 'app-review-top';
+      const titleWrap = document.createElement('div');
+      titleWrap.className = 'app-review-title';
+      const title = document.createElement('h3');
+      title.textContent = String(app.name || 'Unnamed app');
+      const version = document.createElement('span');
+      version.className = 'app-review-version';
+      version.textContent = 'Version ' + String(app.version || 'unknown');
+      titleWrap.append(title, version);
+      const status = document.createElement('span');
+      status.className = 'app-review-status ' + String(app.status || 'pending');
+      status.textContent = String(app.status || 'pending');
+      top.append(titleWrap, status);
+
+      const description = document.createElement('p');
+      description.className = 'app-review-description';
+      description.textContent = String(app.description || 'No description supplied.');
+
+      const meta = document.createElement('dl');
+      meta.className = 'app-review-meta';
+      const metaItems = [
+        ['Developer', app.author_name || 'Miveyo user'],
+        ['Package size', appBytes(app.package_size)],
+        ['Submitted', appDate(app.created_at)],
+        ['Submission ID', app.id]
+      ];
+      for (const [label, value] of metaItems) {
+        const cell = document.createElement('div');
+        const dt = document.createElement('dt'); dt.textContent = label;
+        const dd = document.createElement('dd'); dd.textContent = String(value);
+        cell.append(dt, dd); meta.append(cell);
+      }
+
+      const actions = document.createElement('div');
+      actions.className = 'app-review-actions';
+      const download = document.createElement('button');
+      download.type = 'button';
+      download.textContent = '↓ Download .mvxp';
+      download.addEventListener('click', () => downloadAppPackage(app, download));
+      actions.append(download);
+
+      if (app.status === 'pending') {
+        const approve = document.createElement('button');
+        approve.type = 'button'; approve.className = 'approve-app'; approve.textContent = '✓ Approve & publish';
+        approve.addEventListener('click', () => changeAppStatus(app, 'published', approve));
+        const reject = document.createElement('button');
+        reject.type = 'button'; reject.className = 'reject-app'; reject.textContent = '✕ Reject';
+        reject.addEventListener('click', () => changeAppStatus(app, 'rejected', reject));
+        actions.append(approve, reject);
+      }
+      card.append(top, description, meta, actions);
+      appsList.append(card);
+    }
+  }
+
+  async function loadApps() {
+    if (!sessionToken) throw new Error('Your admin session expired. Sign in again.');
+    appsList.innerHTML = '<div class="list-loading">Loading app submissions…</div>';
+    const status = encodeURIComponent(appsFilter.value || 'pending');
+    const data = await api('/api/apps?status=' + status, { method: 'GET', cache: 'no-store' });
+    appRows = Array.isArray(data.apps) ? data.apps : [];
+    renderApps();
+    appsUpdated.textContent = 'Updated ' + new Date().toLocaleTimeString();
+  }
+
+  async function downloadAppPackage(app, button) {
+    if (!sessionToken) { showToast('Your admin session expired. Sign in again.', 'error'); return; }
+    const original = button.textContent;
+    button.disabled = true; button.textContent = 'Preparing download…';
+    try {
+      const headers = new Headers({ Authorization: 'Bearer ' + sessionToken });
+      const response = await fetch(API_BASE + '/api/apps/' + encodeURIComponent(app.id) + '/download', {
+        method: 'GET', headers, cache: 'no-store'
+      });
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        throw new Error(data.error || 'Package download failed (' + response.status + ').');
+      }
+      const blob = await response.blob();
+      const objectUrl = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = objectUrl;
+      link.download = String(app.name || 'dns-browser-app').replace(/[^a-z0-9_-]+/gi, '-') + '.mvxp';
+      document.body.append(link); link.click(); link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
+      button.textContent = 'Downloaded · download again';
+      showToast('Package downloaded. Install and test it in a separate DNS Browser profile before publishing.', 'success');
+    } catch (error) {
+      button.textContent = original;
+      showToast(error.message, 'error');
+    } finally { button.disabled = false; }
+  }
+
+  async function changeAppStatus(app, status, button) {
+    const prompt = status === 'published'
+      ? 'Publish "' + app.name + '" to the public Apps marketplace?'
+      : 'Reject "' + app.name + '"? It will remain hidden from the public marketplace.';
+    if (!window.confirm(prompt)) return;
+    const original = button.textContent;
+    button.disabled = true; button.textContent = status === 'published' ? 'Publishing…' : 'Rejecting…';
+    try {
+      await api('/api/apps/' + encodeURIComponent(app.id) + '/status', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status })
+      });
+      showToast('App ' + (status === 'published' ? 'approved and published.' : 'rejected.'), 'success');
+      await loadApps();
+    } catch (error) {
+      button.disabled = false; button.textContent = original;
+      showToast(error.message, 'error');
+    }
+  }
+
+  $('#workspace-themes-button').addEventListener('click', () => setWorkspace('themes'));
+  $('#workspace-apps-button').addEventListener('click', () => setWorkspace('apps'));
+  appsFilter.addEventListener('change', () => loadApps().catch(error => showToast(error.message, 'error')));
 })();

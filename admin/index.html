@@ -6,15 +6,15 @@
   <meta name="theme-color" content="#f7f9fc">
 <meta name="dns-theme-admin-api" content="https://dnsbrowser-theme-admin.miveyo.workers.dev">
   <title>Theme Admin — DNS Browser Apps</title>
-  <link rel="stylesheet" href="admin.css?v=1">
-  <script src="admin.js?v=1" defer></script>
+  <link rel="stylesheet" href="admin.css?v=2">
+  <script src="admin.js?v=2" defer></script>
 </head>
 <body>
   <div class="page-shell">
     <header class="topbar">
       <a class="brand" href="../" aria-label="Back to DNS Browser Apps">
         <span class="brand-mark">D</span>
-        <span><strong>DNS BROWSER</strong><small>THEME ADMINISTRATION</small></span>
+        <span><strong>DNS BROWSER</strong><small>CONTENT ADMINISTRATION</small></span>
       </a>
       <a class="back-link" href="../">← Back to store</a>
     </header>
@@ -24,8 +24,8 @@
         <div class="login-card">
           <div class="login-icon">⌘</div>
           <p class="eyebrow">Private workspace</p>
-          <h1>Theme administration</h1>
-          <p class="muted">Sign in to manage wallpapers published in the DNS Browser collection.</p>
+          <h1>DNS Browser administration</h1>
+          <p class="muted">Sign in to manage Theme Studio content and review DNS Browser app submissions.</p>
           <form id="login-form">
             <label for="admin-password">Admin password</label>
             <input id="admin-password" name="password" type="password" autocomplete="current-password" required placeholder="Enter your admin password">
@@ -40,8 +40,8 @@
         <div class="dashboard-heading">
           <div>
             <p class="eyebrow">Content management</p>
-            <h1>Your theme collection</h1>
-            <p class="muted">Upload a wallpaper, add its details, and publish it to the live store.</p>
+            <h1>Admin workspace</h1>
+            <p class="muted">Manage community themes and review submitted DNS Browser apps.</p>
           </div>
           <div class="heading-actions">
             <button class="secondary-button" id="refresh-button" type="button">↻ Refresh</button>
@@ -49,6 +49,12 @@
           </div>
         </div>
 
+        <div class="workspace-tabs" role="tablist" aria-label="Admin workspace">
+          <button class="workspace-tab active" id="workspace-themes-button" type="button" role="tab" aria-selected="true" aria-controls="theme-workspace">Theme moderation</button>
+          <button class="workspace-tab" id="workspace-apps-button" type="button" role="tab" aria-selected="false" aria-controls="apps-workspace">App moderation</button>
+        </div>
+
+        <section class="workspace-panel" id="theme-workspace" role="tabpanel" aria-labelledby="workspace-themes-button">
         <div class="dashboard-grid">
           <section class="panel editor-panel">
             <div class="panel-heading">
@@ -115,7 +121,30 @@
           </section>
         </div>
         <p class="dashboard-footnote"><span>ⓘ</span> Publishing creates a commit in the theme repository. The store updates from <code>themes/catalog.json</code>; GitHub Pages may take a short time to refresh its cache.</p>
-      </section>
+        </section>
+
+        <section class="workspace-panel" id="apps-workspace" role="tabpanel" aria-labelledby="workspace-apps-button" hidden>
+          <section class="panel app-review-panel">
+            <div class="panel-heading">
+              <div><p class="eyebrow">Marketplace submissions</p><h2>Review DNS Browser apps</h2></div>
+              <span class="count-pill" id="apps-review-count">0 submissions</span>
+            </div>
+            <div class="apps-review-toolbar">
+              <label class="apps-status-label" for="apps-status-filter">Show
+                <select id="apps-status-filter">
+                  <option value="pending">Pending review</option>
+                  <option value="published">Published</option>
+                  <option value="rejected">Rejected</option>
+                </select>
+              </label>
+              <span class="apps-review-updated" id="apps-review-updated">Not loaded yet</span>
+            </div>
+            <p class="apps-review-help">Download a submission and install it in a separate DNS Browser test profile. Check its manifest, permissions, navigation and behaviour before publishing it. Only published apps appear in the public marketplace.</p>
+            <div class="apps-review-list" id="apps-review-list">
+              <div class="list-loading">Open App moderation to load submissions.</div>
+            </div>
+          </section>
+        </section>
     </main>
 
     <div class="toast" id="admin-toast" role="status" aria-live="polite"></div>
